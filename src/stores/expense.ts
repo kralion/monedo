@@ -1,4 +1,5 @@
 import { ExpenseStore, IExpense } from "@/interfaces";
+import type { DateRange } from "@/lib/rangeDate";
 import { toast } from "sonner";
 import { create } from "zustand";
 import {
@@ -172,9 +173,9 @@ export const useExpenseStore = create<ExpenseStore>((set, get) => ({
     }
   },
 
-  getRecentExpenses: async (userId: string) => {
+  getRecentExpenses: async (userId: string, range?: DateRange) => {
     try {
-      const data = await getRecentExpenses(userId);
+      const data = await getRecentExpenses(userId, range);
       const expensesData = (data as unknown as IExpense[]).map((e) => ({
         ...e,
         amount: Number(e.amount as unknown as string),
@@ -188,10 +189,11 @@ export const useExpenseStore = create<ExpenseStore>((set, get) => ({
     }
   },
 
-  getExpensesByPeriodicity: async ({ startTimeOfQuery, endTimeOfQuery }) => {
+  getExpensesByPeriodicity: async ({ userId, startTimeOfQuery, endTimeOfQuery }) => {
     set({ loading: true });
     try {
       const data = await getExpensesByPeriodicity({
+        userId,
         startTimeOfQuery: startTimeOfQuery.toISOString(),
         endTimeOfQuery: endTimeOfQuery.toISOString(),
       });
@@ -225,9 +227,9 @@ export const useExpenseStore = create<ExpenseStore>((set, get) => ({
     }
   },
 
-  sumOfAllOfExpenses: async (userId: string) => {
+  sumOfAllOfExpenses: async (userId: string, range?: DateRange) => {
     try {
-      const total = await getTotalExpenses(userId);
+      const total = await getTotalExpenses(userId, range);
       set({ totalExpenses: total });
       return total;
     } catch (error) {
@@ -237,9 +239,14 @@ export const useExpenseStore = create<ExpenseStore>((set, get) => ({
     }
   },
 
-  getExpensesPaginated: async (userId: string, limit: number, offset: number) => {
+  getExpensesPaginated: async (
+    userId: string,
+    limit: number,
+    offset: number,
+    range?: DateRange,
+  ) => {
     try {
-      const data = await getExpensesPaginated(userId, limit, offset);
+      const data = await getExpensesPaginated(userId, limit, offset, range);
       const normalized = (data as unknown as IExpense[]).map((e) => ({
         ...e,
         amount: Number(e.amount as unknown as string),

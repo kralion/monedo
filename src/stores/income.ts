@@ -1,4 +1,5 @@
 import { IncomeStore, IIncome } from "@/interfaces";
+import type { DateRange } from "@/lib/rangeDate";
 import { toast } from "sonner";
 import { create } from "zustand";
 import {
@@ -71,10 +72,10 @@ export const useIncomeStore = create<IncomeStore>((set, get) => ({
     }
   },
 
-  getTotalIncome: async (userId: string) => {
+  getTotalIncome: async (userId: string, range?: DateRange) => {
     set({ loading: true });
     try {
-      const total = await getTotalIncome(userId);
+      const total = await getTotalIncome(userId, range);
       set({ totalIncome: total, loading: false });
       return total;
     } catch (error) {

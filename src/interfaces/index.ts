@@ -1,3 +1,5 @@
+import type { DateRange } from "@/lib/rangeDate";
+
 export type TransactionType = "todos" | "ingresos" | "gastos";
 
 export interface IExpense {
@@ -62,7 +64,7 @@ export interface IncomeStore {
   deleteIncome: (id: number) => Promise<void>;
   getIncomes: (userId: string) => Promise<void>;
   getIncomesSortedByAmount: (userId: string) => Promise<IIncome[]>;
-  getTotalIncome: (userId: string) => Promise<number>;
+  getTotalIncome: (userId: string, range?: DateRange) => Promise<number>;
   getIncomeById: (id: number) => Promise<IIncome>;
   getIncomesPaginated: (userId: string, limit: number, offset: number) => Promise<IIncome[]>;
 }
@@ -78,17 +80,24 @@ export interface ExpenseStore {
   getExpenseById: (id: number) => Promise<IExpense>;
   updateExpense: (expense: IExpense) => void;
 
-  sumOfAllOfExpenses: (userId: string) => Promise<number>;
+  sumOfAllOfExpenses: (userId: string, range?: DateRange) => Promise<number>;
   getExpensesByPeriodicity: ({
+    userId,
     startTimeOfQuery,
     endTimeOfQuery,
   }: {
+    userId: string;
     startTimeOfQuery: Date;
     endTimeOfQuery: Date;
   }) => Promise<IExpense[] | null>;
   getAllExpensesSortedByAmount: (userId: string) => Promise<IExpense[]>;
-  getRecentExpenses: (userId: string) => Promise<IExpense[]>;
-  getExpensesPaginated: (userId: string, limit: number, offset: number) => Promise<IExpense[]>;
+  getRecentExpenses: (userId: string, range?: DateRange) => Promise<IExpense[]>;
+  getExpensesPaginated: (
+    userId: string,
+    limit: number,
+    offset: number,
+    range?: DateRange,
+  ) => Promise<IExpense[]>;
 }
 export interface CategoryStore {
   categories: ICategory[];

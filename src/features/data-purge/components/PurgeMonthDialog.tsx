@@ -1,0 +1,152 @@
+"use client";
+
+import { useState } from "react";
+import { useNeonUser } from "@/hooks/useNeonUser";
+import { Button } from "@/components/ui/button";
+import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { usePurgeStore } from "../stores/usePurgeStore";
+
+interface PurgeMonthDialogProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}
+
+export function PurgeMonthDialog({ open, onOpenChange }: PurgeMonthDialogProps) {
+  const { user } = useNeonUser();
+  const {
+    monthPreview,
+    monthResult,
+    monthLoading,
+    monthError,
+    getMonthPreview,
+    purgeMonth,
+    resetMonth,
+  } = usePurgeStore();
+
+  const [confirmed, setConfirmed] = useState(false);
+
+  if (!user?.id) return null;
+
+  const handleOpenChange = (isOpen: boolean) => {
+    onOpenChange(isOpen);
+    if (!isOpen) {
+      resetMonth();
+      setConfirmed(false);
+    }
+  };
+
+  const canPurge =
+    !monthLoading &&
+    Boolean(monthPreview) &&
+    monthPreview!.count > 0 &&
+    confirmed &&
+    !monthResult;
+
+  return (
+    <Dialog open={open} onOpenChange={handleOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <DialogTitle>Purgar meses anteriores</DialogTitle>
+          <DialogDescription>
+            Elimina todos los gastos anteriores al mes actual. Los ingresos, las
+            categorías y las deudas no se modifican. Esta acción no se puede
+            deshacer.
+          </DialogDescription>
+        </DialogHeader>
+        <form className="grid gap-4 py-4">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => getMonthPreview(user.id)}
+            disabled={monthLoading || Boolean(monthResult)}
+            className="w-full"
+          >
+            {monthLoading ? "Cargando..." : "Ver vista previa"}
+          </Button>
+
+          {monthPreview && (
+            <div className="rounded-lg border p-3 text-sm">
+              {monthPreview.count === 0 ? (
+                <p>
+                  No hay gastos anteriores a {monthPreview.beforeLabel}.
+                </p>
+              ) : (
+                <div className="flex flex-col gap-1">
+                  <span>
+                    {monthPreview.count} gasto(s) anterior(es) a{" "}
+                    {monthPreview.beforeLabel}
+                  </span>
+                  <span className="font-semibold">
+                    Total: S/ {monthPreview.totalAmount.toFixed(2)}
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
+
+          {monthPreview && monthPreview.count > 0 && !monthResult && (
+            <div className="flex items-center gap-2">
+              <Switch
+                id="confirm-month-purge"
+                checked={confirmed}
+                onCheckedChange={setConfirmed}
+                disabled={monthLoading}
+              />
+              <Label
+                htmlFor="confirm-month-purge"
+                className="text-sm cursor-pointer select-none"
+              >
+                Entiendo que esta acción no se puede deshacer
+              </Label>
+            </div>
+          )}
+
+          {monthResult && (
+            <div className="rounded-lg border p-3 text-sm">
+              Se eliminaron {monthResult.deletedCount} gasto(s) anteriores a{" "}
+              {monthResult.beforeLabel}.
+            </div>
+          )}
+
+          {monthError && (
+            <div className="p-3 rounded bg-destructive/10 border border-destructive/50 text-destructive text-sm">
+              {monthError}
+            </div>
+          )}
+        </form>
+        <DialogFooter className="gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => handleOpenChange(false)}
+            disabled={monthLoading}
+          >
+            {monthResult ? "Cerrar" : "Cancelar"}
+          </Button>
+          <Button
+            type="button"
+            variant="destructive"
+            onClick={async () => {
+              await purgeMonth(user.id);
+              setConfirmed(false);
+            }}
+            disabled={!canPurge}
+            className="flex-1"
+          >
+            {monthLoading ? "Purgando..." : "Purgar gastos"}
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}

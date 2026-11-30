@@ -1,6 +1,7 @@
 import { db } from "@/db";
 import { expenses, categories, incomes } from "@/schema";
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, desc, sql, and, gte, lt } from "drizzle-orm";
+import { getLocalMonthRange, type DateRange } from "@/lib/rangeDate";
 
 type CategoryAggregate = {
   id_category: number;
@@ -9,7 +10,15 @@ type CategoryAggregate = {
   value: number;
 };
 
-export const getStatisticsData = async (userId: string) => {
+export const getStatisticsData = async (
+  userId: string,
+  range: DateRange = getLocalMonthRange(),
+) => {
+  const expenseRange = and(
+    gte(expenses.date, range.startIso),
+    lt(expenses.date, range.endIso),
+  );
+
   const [
     incomeTotals,
     expenseTotals,
@@ -25,7 +34,7 @@ export const getStatisticsData = async (userId: string) => {
     db
       .select({ value: sql<string>`SUM(${expenses.amount})` })
       .from(expenses)
-      .where(eq(expenses.user_id, userId)),
+      .where(and(eq(expenses.user_id, userId), expenseRange)),
 
     db
       .select({
@@ -36,7 +45,7 @@ export const getStatisticsData = async (userId: string) => {
       })
       .from(expenses)
       .leftJoin(categories, eq(expenses.id_category, categories.id))
-      .where(eq(expenses.user_id, userId))
+      .where(and(eq(expenses.user_id, userId), expenseRange))
       .groupBy(expenses.id_category, categories.label, categories.color)
       .orderBy(desc(sql`SUM(${expenses.amount})`)),
 
@@ -62,7 +71,7 @@ export const getStatisticsData = async (userId: string) => {
       })
       .from(expenses)
       .leftJoin(categories, eq(expenses.id_category, categories.id))
-      .where(eq(expenses.user_id, userId))
+      .where(and(eq(expenses.user_id, userId), expenseRange))
       .orderBy(desc(expenses.amount))
       .limit(10),
   ]);

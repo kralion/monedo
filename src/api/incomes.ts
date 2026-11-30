@@ -1,17 +1,26 @@
 import { db } from "@/db";
 import { incomes, debts } from "@/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, and, gte, lt } from "drizzle-orm";
+import type { DateRange } from "@/lib/rangeDate";
 
 export const getIncomes = async (userId: string) => {
   const rows = await db.select().from(incomes).where(eq(incomes.user_id, userId));
   return rows.map((r) => ({ ...r, amount: Number(r.amount as unknown as string) }));
 };
 
-export const getTotalIncome = async (userId: string) => {
+export const getTotalIncome = async (userId: string, range?: DateRange) => {
   const rows = await db
     .select({ amount: incomes.amount })
     .from(incomes)
-    .where(eq(incomes.user_id, userId));
+    .where(
+      range
+        ? and(
+            eq(incomes.user_id, userId),
+            gte(incomes.created_at, new Date(range.startIso)),
+            lt(incomes.created_at, new Date(range.endIso)),
+          )
+        : eq(incomes.user_id, userId),
+    );
   return rows.reduce((sum, r) => sum + Number(r.amount), 0);
 };
 
@@ -154,7 +163,11 @@ export const getIncomesSortedByAmount = async (userId: string) => {
   return rows.map((r) => ({ ...r, amount: Number(r.amount as unknown as string) }));
 };
 
-export const getIncomesPaginated = async (userId: string, limit: number, offset: number) => {
+export const getIncomesPaginated = async (
+  userId: string,
+  limit: number,
+  offset: number,
+) => {
   const rows = await db
     .select()
     .from(incomes)

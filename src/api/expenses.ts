@@ -1,6 +1,10 @@
 import { db } from "@/db";
 import { expenses, categories } from "@/schema";
-import { eq, desc, and, gte, lte } from "drizzle-orm";
+import { eq, desc, and, gte, lte, lt } from "drizzle-orm";
+import { getLocalMonthRange, type DateRange } from "@/lib/rangeDate";
+
+const inRange = (range: DateRange) =>
+  and(gte(expenses.date, range.startIso), lt(expenses.date, range.endIso));
 
 const expenseSelection = {
   id: expenses.id,
@@ -15,12 +19,15 @@ const expenseSelection = {
   categories: categories,
 };
 
-export const getRecentExpenses = async (userId: string) => {
+export const getRecentExpenses = async (
+  userId: string,
+  range: DateRange = getLocalMonthRange(),
+) => {
   const result = await db
     .select(expenseSelection)
     .from(expenses)
     .leftJoin(categories, eq(expenses.id_category, categories.id))
-    .where(eq(expenses.user_id, userId))
+    .where(and(eq(expenses.user_id, userId), inRange(range)))
     .orderBy(desc(expenses.date))
     .limit(20);
 
@@ -30,18 +37,23 @@ export const getRecentExpenses = async (userId: string) => {
   }));
 };
 
-export const getTotalExpenses = async (userId: string) => {
+export const getTotalExpenses = async (
+  userId: string,
+  range: DateRange = getLocalMonthRange(),
+) => {
   const result = await db
     .select({ amount: expenses.amount })
     .from(expenses)
-    .where(eq(expenses.user_id, userId));
+    .where(and(eq(expenses.user_id, userId), inRange(range)));
   return result.reduce((sum, r) => sum + Number(r.amount), 0);
 };
 
 export const getExpensesByPeriodicity = async ({
+  userId,
   startTimeOfQuery,
   endTimeOfQuery,
 }: {
+  userId: string;
   startTimeOfQuery: string;
   endTimeOfQuery: string;
 }) => {
@@ -50,7 +62,11 @@ export const getExpensesByPeriodicity = async ({
     .from(expenses)
     .leftJoin(categories, eq(expenses.id_category, categories.id))
     .where(
-      and(gte(expenses.date, startTimeOfQuery), lte(expenses.date, endTimeOfQuery)),
+      and(
+        eq(expenses.user_id, userId),
+        gte(expenses.date, startTimeOfQuery),
+        lte(expenses.date, endTimeOfQuery),
+      ),
     )
     .orderBy(desc(expenses.amount))
     .limit(15);
@@ -180,12 +196,17 @@ export const getExpensesByCategory = async (categoryId: number) => {
   }));
 };
 
-export const getExpensesPaginated = async (userId: string, limit: number, offset: number) => {
+export const getExpensesPaginated = async (
+  userId: string,
+  limit: number,
+  offset: number,
+  range: DateRange = getLocalMonthRange(),
+) => {
   const result = await db
     .select(expenseSelection)
     .from(expenses)
     .leftJoin(categories, eq(expenses.id_category, categories.id))
-    .where(eq(expenses.user_id, userId))
+    .where(and(eq(expenses.user_id, userId), inRange(range)))
     .orderBy(desc(expenses.date))
     .limit(limit)
     .offset(offset);

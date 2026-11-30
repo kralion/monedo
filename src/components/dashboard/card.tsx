@@ -14,6 +14,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { BalanceAdjustmentDialog } from "./balance-adjustment-dialog";
+import { getLocalMonthRange } from "@/lib/rangeDate";
 
 export function CardSkeleton() {
   return (
@@ -29,13 +30,15 @@ export default function Card() {
   const [isVisible, setIsVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [showRebalanceDialog, setShowRebalanceDialog] = useState(false);
+  const monthRange = getLocalMonthRange();
 
   useEffect(() => {
     if (!user?.id) return;
+    const range = getLocalMonthRange();
     setIsLoading(true);
     Promise.all([
-      sumOfAllOfExpenses(user.id),
-      getTotalIncome(user.id),
+      sumOfAllOfExpenses(user.id, range),
+      getTotalIncome(user.id, range),
       getBalanceAdjustment(user.id),
     ]).finally(() => setIsLoading(false));
   }, [user?.id, sumOfAllOfExpenses, getTotalIncome, getBalanceAdjustment]);
@@ -63,6 +66,7 @@ export default function Card() {
           <p className="text-4xl font-bold text-white">
             S/. {isVisible ? adjustedBalance.toFixed(2) : "*".repeat(8)}
           </p>
+          <span className="text-xs text-white/80">{monthRange.label}</span>
           {balanceAdjustment !== 0 && (
             <span className="text-xs text-white/80 flex items-center gap-1">
               <RotateCcw className="w-3 h-3" />
