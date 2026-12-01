@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useMemo, useCallback } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useVirtualizer } from "@tanstack/react-virtual";
 import { useIncomeStore } from "@/stores/income";
 import { useExpenseStore } from "@/stores/expense";
@@ -10,19 +10,24 @@ import {
   type Transaction as TransactionItem,
 } from "@/helpers/groupTransactionsByDate";
 import { Skeleton } from "@/components/ui/skeleton";
+import { cn } from "@/lib/utils";
 
 type FlatRow =
   | { type: "header"; label: string }
   | { type: "transaction"; transaction: TransactionItem };
 
 const PAGE_SIZE = 20;
+const DEFAULT_CLASSNAME =
+  "h-[calc(100dvh-440px)] min-h-[280px] pb-16 md:h-[calc(100dvh-400px)] md:min-h-[360px]";
 
 export function AllTransactionsVirtualList({
   userId,
   filter,
+  className = DEFAULT_CLASSNAME,
 }: {
   userId: string;
   filter: "all" | "expense" | "income";
+  className?: string;
 }) {
   const parentRef = useRef<HTMLDivElement>(null);
   const { getIncomesPaginated } = useIncomeStore();
@@ -141,7 +146,7 @@ export function AllTransactionsVirtualList({
 
   if (initialLoading) {
     return (
-      <div className="px-4 space-y-3 py-4">
+      <div className="space-y-3 py-4">
         <Skeleton className="h-4 w-24 mb-2" />
         {Array.from({ length: 6 }).map((_, i) => (
           <div
@@ -185,11 +190,7 @@ export function AllTransactionsVirtualList({
   }
 
   return (
-    <div
-      ref={parentRef}
-      className="overflow-auto"
-      style={{ height: "calc(100dvh - 180px)" }}
-    >
+    <div ref={parentRef} className={cn("overflow-auto", className)}>
       <div
         style={{
           height: `${rowVirtualizer.getTotalSize()}px`,
@@ -214,11 +215,11 @@ export function AllTransactionsVirtualList({
               }}
             >
               {row.type === "header" ? (
-                <div className="px-4 py-2 bg-white dark:bg-zinc-900 sticky top-0">
+                <div className="py-2 bg-white dark:bg-zinc-900">
                   <h2 className="text-muted-foreground text-sm font-medium">{row.label}</h2>
                 </div>
               ) : (
-                <div className="px-4 border-b border-zinc-200 dark:border-zinc-700">
+                <div className="border-b border-zinc-200 dark:border-zinc-700">
                   {row.transaction.kind === "income" ? (
                     <Income income={row.transaction.income} />
                   ) : (
@@ -231,7 +232,7 @@ export function AllTransactionsVirtualList({
         })}
       </div>
       {isFetching && (
-        <div className="px-4 space-y-3 py-4">
+        <div className="space-y-3 py-4">
           {Array.from({ length: 3 }).map((_, i) => (
             <div
               key={i}
