@@ -183,14 +183,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      purge_old_transactions: {
-        Args: { p_older_than_days: number; p_type: string; p_user_id: string }
-        Returns: {
-          purged_expenses: number
-          purged_incomes: number
-          success: boolean
-        }[]
-      }
+      [_ in never]: never
     }
     Enums: {
       debt_status: "active" | "paid" | "overdue" | "partial"

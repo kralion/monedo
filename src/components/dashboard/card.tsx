@@ -15,8 +15,6 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { BalanceAdjustmentDialog } from "./balance-adjustment-dialog";
 import { getLocalMonthRange } from "@/lib/rangeDate";
-import { cn } from "@/lib/utils";
-import logo from "@/assets/logo.png";
 
 export function CardSkeleton() {
   return (
@@ -25,7 +23,7 @@ export function CardSkeleton() {
 }
 
 const faceClassName =
-  "absolute inset-0 flex flex-col justify-between rounded-xl md:rounded-2xl p-4 border border-black/10 shadow-xl [backface-visibility:hidden]";
+  "absolute inset-0 flex flex-col justify-between rounded-xl md:rounded-2xl p-4 border border-black/10 shadow-xl";
 
 export default function Card() {
   const { user } = useNeonUser();
@@ -33,7 +31,6 @@ export default function Card() {
   const { totalIncome, getTotalIncome } = useIncomeStore();
   const { balanceAdjustment, getBalanceAdjustment } = useBalanceAdjustmentStore();
   const [isVisible, setIsVisible] = useState(false);
-  const [isFlipped, setIsFlipped] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [showRebalanceDialog, setShowRebalanceDialog] = useState(false);
   const monthRange = getLocalMonthRange();
@@ -62,16 +59,8 @@ export default function Card() {
   }
 
   return (
-    <div
-      className="w-full max-w-md mx-auto my-6 h-[200px] md:h-[220px] cursor-pointer [perspective:1200px]"
-      onClick={() => setIsFlipped((prev) => !prev)}
-    >
-      <div
-        className={cn(
-          "relative w-full h-full transition-transform duration-500 [transform-style:preserve-3d]",
-          isFlipped && "[transform:rotateY(180deg)]",
-        )}
-      >
+    <div className="w-full max-w-md mx-auto my-6 h-[200px] md:h-[220px]">
+      <div className="relative w-full h-full">
         <div className={faceClassName} style={{ background: gradient }}>
           <div className="flex flex-row justify-between">
             <div className="flex flex-col gap-2">
@@ -134,21 +123,6 @@ export default function Card() {
                 {isVisible ? totalIncome.toFixed(2) : "*".repeat(8)}
               </p>
             </div>
-          </div>
-        </div>
-
-        <div
-          className={cn(faceClassName, "[transform:rotateY(180deg)]")}
-          style={{ background: gradient }}
-        >
-          <div className="flex flex-col items-center justify-center h-full gap-3">
-            <img
-              src={logo}
-              alt="Monedo"
-              className="size-16 object-contain"
-              draggable={false}
-            />
-            <p className="text-xl font-bold text-white">Monedo</p>
           </div>
         </div>
       </div>

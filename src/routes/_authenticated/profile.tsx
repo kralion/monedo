@@ -20,7 +20,7 @@ import { Label } from "@/components/ui/label";
 import { ArrowLeft, LogOut } from "lucide-react";
 import { authClient } from "@/auth";
 import { ProfileImageUpload } from "@/components/profile/components/ProfileImageUpload";
-import { PurgeDialog, PurgeMonthDialog } from "@/features/data-purge";
+import { PurgeMonthDialog } from "@/features/data-purge";
 
 export const Route = createFileRoute("/_authenticated/profile")({
   component: ProfilePage,
@@ -35,7 +35,6 @@ function ProfilePage() {
   const { user, isPending } = useNeonUser();
   const navigate = useNavigate();
   const [saving, setSaving] = useState(false);
-  const [showPurgeDialog, setShowPurgeDialog] = useState(false);
   const [showPurgeMonthDialog, setShowPurgeMonthDialog] = useState(false);
 
   const { register, handleSubmit, reset } = useForm<ProfileForm>({
@@ -134,18 +133,7 @@ function ProfilePage() {
           >
             Purgar meses anteriores
           </Button>
-          <Button
-            variant="destructive"
-            onClick={() => setShowPurgeDialog(true)}
-            className="w-full"
-          >
-            Purgar datos antiguos {"> "}30 días
-          </Button>
         </div>
-        <PurgeDialog
-          open={showPurgeDialog}
-          onOpenChange={setShowPurgeDialog}
-        />
         <PurgeMonthDialog
           open={showPurgeMonthDialog}
           onOpenChange={setShowPurgeMonthDialog}
