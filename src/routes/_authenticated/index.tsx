@@ -6,7 +6,7 @@ import { ProfileDropdown } from "@/components/dashboard/profile-dropdown";
 import { AllTransactionsVirtualList } from "@/components/dashboard/transactions-virtual-list";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CardSkeleton } from "@/components/dashboard/card";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { GlassTabs } from "@/components/liquid-glass";
 
 type HistoryTab = "expense" | "income";
 
@@ -79,30 +79,29 @@ function DashboardPage() {
           <Card />
         </div>
 
-        <Tabs
-          value={tab}
-          onValueChange={(value) => setTab(value as HistoryTab)}
-          className="mt-2"
-        >
-          <TabsList className="w-full">
-            <TabsTrigger value="expense">Gastos</TabsTrigger>
-            <TabsTrigger value="income">Ingresos</TabsTrigger>
-          </TabsList>
-          <TabsContent value="expense">
-            {user?.id ? (
+        <div className="mt-2">
+          <GlassTabs
+            aria-label="Tipo de transacción"
+            value={tab}
+            onValueChange={(value) => setTab(value as HistoryTab)}
+            options={[
+              { value: "expense", label: "Gastos" },
+              { value: "income", label: "Ingresos" },
+            ]}
+            size="md"
+          />
+          {tab === "expense" ? (
+            user?.id ? (
               <AllTransactionsVirtualList userId={user.id} filter="expense" />
             ) : (
               <RecentTransactionsSkeleton />
-            )}
-          </TabsContent>
-          <TabsContent value="income">
-            {user?.id ? (
-              <AllTransactionsVirtualList userId={user.id} filter="income" />
-            ) : (
-              <RecentTransactionsSkeleton />
-            )}
-          </TabsContent>
-        </Tabs>
+            )
+          ) : user?.id ? (
+            <AllTransactionsVirtualList userId={user.id} filter="income" />
+          ) : (
+            <RecentTransactionsSkeleton />
+          )}
+        </div>
       </div>
     </div>
   );

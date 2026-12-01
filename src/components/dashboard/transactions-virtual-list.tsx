@@ -5,16 +5,11 @@ import { useExpenseStore } from "@/stores/expense";
 import { Transaction as TransactionComponent } from "@/components/transaction";
 import { Income } from "@/components/wallet/income";
 import {
-  groupTransactionsByDate,
   transactionDate,
   type Transaction as TransactionItem,
 } from "@/helpers/groupTransactionsByDate";
 import { Skeleton } from "@/components/ui/skeleton";
 import { cn } from "@/lib/utils";
-
-type FlatRow =
-  | { type: "header"; label: string }
-  | { type: "transaction"; transaction: TransactionItem };
 
 const PAGE_SIZE = 20;
 const DEFAULT_CLASSNAME =
@@ -112,23 +107,12 @@ export function AllTransactionsVirtualList({
     return all.sort((a, b) => transactionDate(b).getTime() - transactionDate(a).getTime());
   }, [incomesAcc, expensesAcc]);
 
-  const flatRows: FlatRow[] = useMemo(() => {
-    if (transactions.length === 0) return [];
-    const grouped = groupTransactionsByDate(transactions);
-    const rows: FlatRow[] = [];
-    for (const [label, items] of Object.entries(grouped)) {
-      rows.push({ type: "header", label });
-      for (const t of items) {
-        rows.push({ type: "transaction", transaction: t });
-      }
-    }
-    return rows;
-  }, [transactions]);
+  const flatRows = transactions;
 
   const rowVirtualizer = useVirtualizer({
     count: flatRows.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: (index) => (flatRows[index]?.type === "header" ? 36 : 72),
+    estimateSize: () => 72,
     overscan: 10,
   });
 
@@ -147,7 +131,6 @@ export function AllTransactionsVirtualList({
   if (initialLoading) {
     return (
       <div className="space-y-3 py-4">
-        <Skeleton className="h-4 w-24 mb-2" />
         {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
@@ -161,7 +144,6 @@ export function AllTransactionsVirtualList({
             <Skeleton className="h-5 w-16" />
           </div>
         ))}
-        <Skeleton className="h-4 w-24 mt-4 mb-2" />
         {Array.from({ length: 3 }).map((_, i) => (
           <div
             key={`s-${i}`}
@@ -199,8 +181,8 @@ export function AllTransactionsVirtualList({
         }}
       >
         {virtualItems.map((virtualItem) => {
-          const row = flatRows[virtualItem.index];
-          if (!row) return null;
+          const transaction = flatRows[virtualItem.index];
+          if (!transaction) return null;
           return (
             <div
               key={virtualItem.key}
@@ -214,19 +196,13 @@ export function AllTransactionsVirtualList({
                 transform: `translateY(${virtualItem.start}px)`,
               }}
             >
-              {row.type === "header" ? (
-                <div className="py-2 bg-white dark:bg-zinc-900">
-                  <h2 className="text-muted-foreground text-sm font-medium">{row.label}</h2>
-                </div>
-              ) : (
-                <div className="border-b border-zinc-200 dark:border-zinc-700">
-                  {row.transaction.kind === "income" ? (
-                    <Income income={row.transaction.income} />
-                  ) : (
-                    <TransactionComponent expense={row.transaction.expense} />
-                  )}
-                </div>
-              )}
+              <div className="border-b border-zinc-200 dark:border-zinc-700">
+                {transaction.kind === "income" ? (
+                  <Income income={transaction.income} />
+                ) : (
+                  <TransactionComponent expense={transaction.expense} />
+                )}
+              </div>
             </div>
           );
         })}

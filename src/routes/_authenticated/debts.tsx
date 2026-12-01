@@ -3,9 +3,8 @@ import { useNeonUser } from "@/hooks/useNeonUser";
 import { useEffect, useMemo, useState } from "react";
 import { useDebtStore } from "@/stores/debt";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { GlassButton, GlassTabs } from "@/components/liquid-glass";
 import { Input } from "@/components/ui/input";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { formatDate } from "@/helpers/dateFormatter";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { ChevronRight, HandCoins, Plus, Search, X } from "lucide-react";
@@ -158,11 +157,11 @@ function DebtsPage() {
               Gestiona el dinero que te deben.
             </span>
           </div>
-          <Link to="/add-debt" search={{ id: undefined }}>
-            <Button size="icon">
+          <GlassButton asChild size="sm" className="size-8 !px-0" aria-label="Agregar deuda">
+            <Link to="/add-debt" search={{ id: undefined }}>
               <Plus />
-            </Button>
-          </Link>
+            </Link>
+          </GlassButton>
         </div>
       </div>
       <div className="overflow-y-auto pb-28 px-4">
@@ -186,16 +185,18 @@ function DebtsPage() {
               </button>
             )}
           </div>
-          <Tabs
+          <GlassTabs
+            aria-label="Filtrar deudas"
             value={filter}
-            onValueChange={(v) => setFilter(v as DebtFilter)}
-          >
-            <TabsList>
-              <TabsTrigger value="all">Todas</TabsTrigger>
-              <TabsTrigger value="active">Activas</TabsTrigger>
-              <TabsTrigger value="paid">Pagadas</TabsTrigger>
-            </TabsList>
-          </Tabs>
+            onValueChange={setFilter}
+            options={[
+              { value: "all", label: "Todas" },
+              { value: "active", label: "Activas" },
+              { value: "paid", label: "Pagadas" },
+            ]}
+            size="md"
+            className="w-fit"
+          />
         </div>
         <div className="space-y-0 mt-4">
           {loading ? (

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useNeonUser } from "@/hooks/useNeonUser";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Button } from "@/components/ui/button";
+import { GlassButton } from "@/components/liquid-glass";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -92,14 +92,16 @@ function EditIncomePage() {
   return (
     <div className="bg-white dark:bg-zinc-900 max-w-xl mx-auto pb-20">
       <div className="flex flex-col gap-8 p-4">
-        <Button
-          variant="link"
-          className="w-fit pl-0"
-          onClick={() => router.history.back()}
-        >
-          <ArrowLeft />
-          Volver atras
-        </Button>
+        <div className="w-fit">
+          <GlassButton
+            size="lg"
+            icon={<ArrowLeft />}
+            iconPosition="start"
+            onClick={() => router.history.back()}
+          >
+            Atras
+          </GlassButton>
+        </div>
         <div className="flex flex-col gap-4 items-center">
           <img
             src="https://img.icons8.com/?size=100&id=BHX6wRnikXL8&format=png&color=000000"
@@ -140,13 +142,14 @@ function EditIncomePage() {
                 <p className="text-sm text-red-500">Monto inválido</p>
               )}
             </div>
-            <Button type="submit" size="lg">
+            <GlassButton type="submit" size="lg">
               Guardar
-            </Button>
-            <Button
+            </GlassButton>
+            <GlassButton
               type="button"
-              variant="outline"
+              material="tinted"
               size="lg"
+              className="bg-destructive text-white"
               onClick={() => {
                 reset({
                   description: income.description,
@@ -156,7 +159,7 @@ function EditIncomePage() {
               }}
             >
               Cancelar
-            </Button>
+            </GlassButton>
           </form>
         ) : (
           <>
@@ -180,18 +183,19 @@ function EditIncomePage() {
               </div>
             </div>
             <div className="flex flex-col gap-4">
-              <Button
+              <GlassButton
                 size="lg"
-                className="w-full"
+                material="tinted"
+                className="w-full bg-primary text-primary-foreground"
                 onClick={() => setIsEditing(true)}
               >
                 Editar
-              </Button>
+              </GlassButton>
               <AlertDialog>
                 <AlertDialogTrigger asChild>
-                  <Button variant="destructive" size="lg" className="w-full">
+                  <GlassButton material="tinted" size="lg" className="bg-destructive text-white w-full">
                     Eliminar
-                  </Button>
+                  </GlassButton>
                 </AlertDialogTrigger>
                 <AlertDialogContent>
                   <AlertDialogHeader>
@@ -202,10 +206,11 @@ function EditIncomePage() {
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                    <AlertDialogCancel variant="destructive" size="lg">Cancelar</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={handleDelete}
                       className="bg-destructive text-white"
+                      size="lg"
                     >
                       Eliminar
                     </AlertDialogAction>

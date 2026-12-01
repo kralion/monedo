@@ -3,16 +3,15 @@ import { useNeonUser } from "@/hooks/useNeonUser";
 import { useIncomeStore } from "@/stores/income";
 import { useExpenseStore } from "@/stores/expense";
 import { useBalanceAdjustmentStore } from "@/stores/balance-adjustment";
-import { Button } from "../ui/button";
+import {
+  GlassMenu,
+  GlassMenuContent,
+  GlassMenuItem,
+  GlassMenuSeparator,
+  GlassMenuTrigger,
+} from "@/components/liquid-glass/glass-menu";
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu";
 import { BalanceAdjustmentDialog } from "./balance-adjustment-dialog";
 import { getLocalMonthRange } from "@/lib/rangeDate";
 
@@ -77,32 +76,28 @@ export default function Card() {
                 </span>
               )}
             </div>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button
-                  size="icon"
-                  variant="ghost"
-                  className="rounded-full text-white hover:bg-white/20 hover:text-white"
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  <Menu className="w-5 h-5" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuItem onClick={() => setIsVisible(!isVisible)}>
-                  <Eye className="w-4 h-4" />
+            <GlassMenu>
+              <GlassMenuTrigger
+                aria-label="Opciones de balance"
+                className="w-12 px-0"
+              >
+                <Menu className="w-5 h-5" />
+              </GlassMenuTrigger>
+              <GlassMenuContent align="end">
+                <GlassMenuItem onSelect={() => setIsVisible(!isVisible)}>
+                  <Eye />
                   Ver cifras
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => setShowRebalanceDialog(true)}
-                  className="text-primary focus:text-primary"
+                </GlassMenuItem>
+                <GlassMenuSeparator />
+                <GlassMenuItem
+                  onSelect={() => setShowRebalanceDialog(true)}
+                  className="text-primary"
                 >
-                  <RotateCcw className="w-4 h-4" />
+                  <RotateCcw />
                   Rebalance
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                </GlassMenuItem>
+              </GlassMenuContent>
+            </GlassMenu>
           </div>
           <div className="flex flex-row justify-between">
             <div className="flex flex-col gap-2">

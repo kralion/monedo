@@ -10,7 +10,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { GlassButton } from "@/components/liquid-glass";
 import { Separator } from "@/components/ui/separator";
 import { useDebtStore } from "@/stores/debt";
 import {
@@ -66,14 +66,16 @@ function DebtDetailsPage() {
   return (
     <div className="bg-white dark:bg-zinc-900 max-w-xl mx-auto pb-20">
       <div className="flex flex-col gap-8 p-4">
-        <Button
-          variant="link"
-          className="w-fit pl-0"
-          onClick={() => router.history.back()}
-        >
-          <ArrowLeft />
-          Volver atras
-        </Button>
+        <div className="w-fit">
+          <GlassButton
+            size="lg"
+            icon={<ArrowLeft />}
+            iconPosition="start"
+            onClick={() => router.history.back()}
+          >
+            Atras
+          </GlassButton>
+        </div>
         <div className="flex flex-col gap-4 items-center">
           <p className="text-5xl font-bold tracking-tighter">
             S/ {debt.amount.toFixed(2)}
@@ -124,16 +126,21 @@ function DebtDetailsPage() {
           )}
         </div>
         <div className="flex flex-col gap-4">
-          <Link to="/add-debt" search={{ id: String(debt.id) }}>
-            <Button size="lg" className="w-full">
+          <GlassButton
+            asChild
+            size="lg"
+            material="tinted"
+            className="w-full bg-primary text-primary-foreground"
+          >
+            <Link to="/add-debt" search={{ id: String(debt.id) }}>
               Editar
-            </Button>
-          </Link>
+            </Link>
+          </GlassButton>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="destructive" size="lg" className="w-full">
+              <GlassButton material="tinted" size="lg" className="bg-destructive text-white w-full">
                 Eliminar
-              </Button>
+              </GlassButton>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
@@ -144,10 +151,11 @@ function DebtDetailsPage() {
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <AlertDialogCancel variant="destructive" size="lg">Cancelar</AlertDialogCancel>
                 <AlertDialogAction
                   onClick={handleDelete}
                   className="bg-destructive text-white"
+                  size="lg"
                 >
                   Eliminar
                 </AlertDialogAction>

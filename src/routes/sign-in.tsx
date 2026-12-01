@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { authClient } from "@/auth";
-import { Button } from "@/components/ui/button";
+import { GlassButton } from "@/components/liquid-glass";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
@@ -92,13 +92,13 @@ function SignInPage() {
               required
             />
           </div>
-          <Button type="submit" size="lg" disabled={loading}>
+          <GlassButton type="submit" size="lg" disabled={loading}>
             {loading ? (
-              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white" />
+              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-current" />
             ) : (
               "Iniciar Sesión"
             )}
-          </Button>
+          </GlassButton>
         </form>
         <div className="relative my-3">
           <div className="absolute inset-0 flex items-center">
@@ -110,8 +110,7 @@ function SignInPage() {
             </span>
           </div>
         </div>
-        <Button
-          variant="outline"
+        <GlassButton
           size="lg"
           className="w-full flex gap-2 items-center"
           onClick={handleGoogleSignIn}
@@ -121,7 +120,7 @@ function SignInPage() {
             className="size-4"
           />
           Continuar con Google
-        </Button>
+        </GlassButton>
         <p className="text-center text-sm text-muted-foreground mt-6">
           ¿No tienes cuenta?{" "}
           <Link to="/sign-up" className="text-primary hover:underline">

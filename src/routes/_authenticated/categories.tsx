@@ -5,7 +5,7 @@ import { useCategoryStore } from "@/stores/category";
 import { ICategory } from "@/interfaces";
 import { seedDefaultCategories } from "@/api/categories";
 import { Plus, Pencil, ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { GlassButton } from "@/components/liquid-glass";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,
@@ -118,9 +118,9 @@ function CategoriesPage() {
         <h1 className="text-3xl md:text-5xl font-bold">Categorías</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
-            <Button size="icon">
+            <GlassButton size="sm" className="size-8 !px-0" aria-label="Agregar categoría">
               <Plus />
-            </Button>
+            </GlassButton>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
@@ -149,11 +149,13 @@ function CategoriesPage() {
             </div>
             <DialogFooter>
               <DialogClose asChild>
-                <Button variant="outline">Cancelar</Button>
+                <GlassButton material="tinted" className="bg-destructive text-white" size="lg">
+                  Cancelar
+                </GlassButton>
               </DialogClose>
-              <Button onClick={handleSubmit} disabled={loading}>
+              <GlassButton onClick={handleSubmit} disabled={loading} size="lg">
                 {loading ? "Guardando..." : "Guardar"}
-              </Button>
+              </GlassButton>
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -169,13 +171,15 @@ function CategoriesPage() {
               style={{ backgroundColor: cat.color }}
             />
             <span className="flex-1">{cat.label}</span>
-            <Button
-              variant="ghost"
-              size="icon"
+            <GlassButton
+              size="sm"
+              material="tinted"
               onClick={() => handleEditOpen(cat)}
+              className="size-8 !px-0 bg-primary text-primary-foreground"
+              aria-label={`Editar ${cat.label}`}
             >
               <Pencil className="h-4 w-4" />
-            </Button>
+            </GlassButton>
           </div>
         ))}
       </div>
@@ -206,23 +210,27 @@ function CategoriesPage() {
             ))}
           </div>
           <DialogFooter>
-            <Button
-              variant="destructive"
+            <GlassButton
+              material="tinted"
               onClick={() => {
                 if (editCategory) deleteCategory(editCategory.id);
                 setEditOpen(false);
                 setEditCategory(null);
               }}
               disabled={loading}
+              className="bg-destructive text-white"
+              size="lg"
             >
               Eliminar
-            </Button>
+            </GlassButton>
             <DialogClose asChild>
-              <Button variant="outline">Cancelar</Button>
+              <GlassButton material="tinted" className="bg-destructive text-white" size="lg">
+                Cancelar
+              </GlassButton>
             </DialogClose>
-            <Button onClick={handleEditSubmit} disabled={loading}>
+            <GlassButton onClick={handleEditSubmit} disabled={loading} size="lg">
               {loading ? "Guardando..." : "Guardar"}
-            </Button>
+            </GlassButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

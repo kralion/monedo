@@ -14,7 +14,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { GlassButton } from "@/components/liquid-glass";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, LogOut } from "lucide-react";
@@ -116,9 +116,9 @@ function ProfilePage() {
           <Input value={user.email} disabled />
         </div>
 
-        <Button type="submit" disabled={saving} size="lg">
+        <GlassButton type="submit" disabled={saving} size="lg">
           {saving ? "Guardando..." : "Guardar"}
-        </Button>
+        </GlassButton>
       </form>
 
       <div className="mt-12">
@@ -126,13 +126,14 @@ function ProfilePage() {
           Datos
         </h2>
         <div className="flex flex-col gap-2">
-          <Button
-            variant="destructive"
+          <GlassButton
+            material="tinted"
             onClick={() => setShowPurgeMonthDialog(true)}
-            className="w-full"
+            className="bg-destructive text-white w-full"
+            size="lg"
           >
             Purgar meses anteriores
-          </Button>
+          </GlassButton>
         </div>
         <PurgeMonthDialog
           open={showPurgeMonthDialog}
@@ -143,10 +144,10 @@ function ProfilePage() {
       <div className="mt-12">
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="destructive" size="lg" className="w-full">
+            <GlassButton material="tinted" size="lg" className="bg-destructive text-white w-full">
               <LogOut className="w-4 h-4 mr-2" />
               Cerrar sesión
-            </Button>
+            </GlassButton>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
@@ -156,8 +157,8 @@ function ProfilePage() {
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancelar</AlertDialogCancel>
-              <AlertDialogAction onClick={handleSignOut}>
+              <AlertDialogCancel variant="destructive" size="lg">Cancelar</AlertDialogCancel>
+              <AlertDialogAction onClick={handleSignOut} size="lg">
                 Cerrar sesión
               </AlertDialogAction>
             </AlertDialogFooter>

@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useBalanceAdjustmentStore } from "@/stores/balance-adjustment";
 import { useNeonUser } from "@/hooks/useNeonUser";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { GlassButton } from "@/components/liquid-glass";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -94,19 +94,20 @@ export function BalanceAdjustmentDialog({ open, onOpenChange }: { open: boolean;
           </div>
           <DialogFooter className="gap-2">
             {balanceAdjustment !== 0 && (
-              <Button
+              <GlassButton
                 type="button"
-                variant="destructive"
+                material="tinted"
                 onClick={handleClear}
                 disabled={loading || isClearing}
-                className="flex-1"
+                className="bg-destructive text-white flex-1"
+                size="lg"
               >
                 {isClearing ? "Eliminando..." : "Eliminar reajuste"}
-              </Button>
+              </GlassButton>
             )}
-            <Button type="submit" disabled={loading} className="flex-1">
+            <GlassButton type="submit" disabled={loading} className="flex-1" size="lg">
               {loading ? "Guardando..." : balanceAdjustment !== 0 ? "Actualizar" : "Aplicar reajuste"}
-            </Button>
+            </GlassButton>
           </DialogFooter>
         </form>
       </DialogContent>

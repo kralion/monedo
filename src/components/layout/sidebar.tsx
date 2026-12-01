@@ -1,6 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Home, BarChart3, Plus, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { GlassButton } from "@/components/liquid-glass";
 import logo from "@/assets/logo.png";
 
 const Tabs = [
@@ -72,13 +73,17 @@ export function Sidebar() {
       </aside>
 
       {/* FAB - Add transaction */}
-      <Link
-        to="/add-transaction"
-        search={{ id: undefined }}
-        className="fixed right-4 bottom-20 md:right-8 md:bottom-32 w-16 h-16 rounded-full bg-primary flex items-center justify-center shadow-lg hover:opacity-90 transition-opacity z-40"
+      <GlassButton
+        asChild
+        size="xl"
+        material="tinted"
+        aria-label="Agregar transacción"
+        className="fixed right-4 bottom-20 md:right-8 md:bottom-32 z-40 size-16 !px-0 rounded-full bg-primary text-primary-foreground"
       >
-        <Plus className="w-8 h-8 text-white" />
-      </Link>
+        <Link to="/add-transaction" search={{ id: undefined }}>
+          <Plus />
+        </Link>
+      </GlassButton>
     </>
   );
 }

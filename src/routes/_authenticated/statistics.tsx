@@ -4,7 +4,7 @@ import { memo, useEffect, useMemo, useState } from "react";
 import Chart from "@/components/statistics/chart";
 import PieChart from "@/components/statistics/pie-chart";
 import { Transaction } from "@/components/transaction";
-import { Button } from "@/components/ui/button";
+import { GlassTabs } from "@/components/liquid-glass";
 import { Separator } from "@/components/ui/separator";
 import { IExpense, IIncome, TransactionType } from "@/interfaces";
 import { formatDate } from "@/helpers/dateFormatter";
@@ -201,18 +201,14 @@ function StatisticsPage() {
           <h1 className="text-4xl font-bold md:text-5xl">Estadísticas</h1>
         </div>
         <div className="flex flex-col gap-4">
-          <div className="flex gap-2 overflow-x-auto px-4 pb-2">
-            {typeFilters.map((item) => (
-              <Button
-                key={item.value}
-                size="sm"
-                variant={transactionType === item.value ? "default" : "outline"}
-                onClick={() => setTransactionType(item.value)}
-                className="rounded-full shrink-0"
-              >
-                {item.label}
-              </Button>
-            ))}
+          <div className="px-4 pb-2">
+            <GlassTabs
+              aria-label="Tipo de transacción"
+              value={transactionType}
+              onValueChange={setTransactionType}
+              options={typeFilters}
+              size="sm"
+            />
           </div>
           <Separator />
         </div>

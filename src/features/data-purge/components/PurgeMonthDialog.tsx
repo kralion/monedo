@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useNeonUser } from "@/hooks/useNeonUser";
-import { Button } from "@/components/ui/button";
+import { GlassButton } from "@/components/liquid-glass";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -63,16 +63,15 @@ export function PurgeMonthDialog({ open, onOpenChange }: PurgeMonthDialogProps) 
           </DialogDescription>
         </DialogHeader>
         <form className="grid gap-4 py-4">
-          <Button
+          <GlassButton
             type="button"
-            variant="outline"
-            size="sm"
+            size="lg"
             onClick={() => getMonthPreview(user.id)}
             disabled={monthLoading || Boolean(monthResult)}
             className="w-full"
           >
             {monthLoading ? "Cargando..." : "Ver vista previa"}
-          </Button>
+          </GlassButton>
 
           {monthPreview && (
             <div className="rounded-lg border p-3 text-sm">
@@ -125,26 +124,29 @@ export function PurgeMonthDialog({ open, onOpenChange }: PurgeMonthDialogProps) 
           )}
         </form>
         <DialogFooter className="gap-2">
-          <Button
+          <GlassButton
             type="button"
-            variant="outline"
+            material={monthResult ? "clear" : "tinted"}
             onClick={() => handleOpenChange(false)}
             disabled={monthLoading}
+            className={monthResult ? "" : "bg-destructive text-white"}
+            size="lg"
           >
             {monthResult ? "Cerrar" : "Cancelar"}
-          </Button>
-          <Button
+          </GlassButton>
+          <GlassButton
             type="button"
-            variant="destructive"
+            material="tinted"
             onClick={async () => {
               await purgeMonth(user.id);
               setConfirmed(false);
             }}
             disabled={!canPurge}
-            className="flex-1"
+            className="bg-destructive text-white flex-1"
+            size="lg"
           >
             {monthLoading ? "Purgando..." : "Purgar gastos"}
-          </Button>
+          </GlassButton>
         </DialogFooter>
       </DialogContent>
     </Dialog>

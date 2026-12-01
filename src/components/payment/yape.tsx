@@ -1,4 +1,4 @@
-import { Button } from "../ui/button";
+import { GlassButton } from "@/components/liquid-glass";
 
 export default function Yape() {
   return (
@@ -7,17 +7,22 @@ export default function Yape() {
         <p className="text-base text-foreground select-text dark:text-white">
           Número de Teléfono
         </p>
-        <Button disabled variant="outline" size="lg" className="font-bold bg-purple-600">
-          <span className="text-white">914 019 629</span>
-        </Button>
+        <GlassButton
+          material="tinted"
+          disabled
+          size="lg"
+          className="bg-purple-600 font-bold text-white"
+        >
+          <span>914 019 629</span>
+        </GlassButton>
       </div>
       <div className="flex flex-col gap-2">
         <p className="text-base text-foreground select-text dark:text-white">
           Monto de yapeo
         </p>
-        <Button variant="outline" size="lg" disabled className="font-bold">
-          <span className="text-black dark:text-black"> S/ 15.00</span>
-        </Button>
+        <GlassButton size="lg" disabled className="font-bold">
+          <span> S/ 15.00</span>
+        </GlassButton>
       </div>
       <p className="text-sm text-foreground select-text dark:text-white">
         El último paso es mandarnos una captura al WhatsApp del yapeo a este

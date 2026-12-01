@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useColorScheme } from "@/lib/useColorScheme";
-import { Button } from "@/components/ui/button";
-import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
+import { GlassButton } from "@/components/liquid-glass";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+  GlassMenu,
+  GlassMenuContent,
+  GlassMenuItem,
+  GlassMenuTrigger,
+} from "@/components/liquid-glass/glass-menu";
+import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
   Dialog,
   DialogContent,
@@ -33,6 +33,7 @@ type ProfileDropdownProps = {
 };
 
 export function ProfileDropdown({ user }: ProfileDropdownProps) {
+  const navigate = useNavigate();
   const { colorScheme, setColorScheme } = useColorScheme();
   const [themeOpen, setThemeOpen] = useState(false);
   const [selectedTheme, setSelectedTheme] = useState(colorScheme);
@@ -44,9 +45,12 @@ export function ProfileDropdown({ user }: ProfileDropdownProps) {
 
   return (
     <>
-      <DropdownMenu>
-        <DropdownMenuTrigger asChild>
-          <Avatar className="size-9 cursor-pointer">
+      <GlassMenu>
+        <GlassMenuTrigger
+          aria-label="Abrir menú de perfil"
+          className="w-12 px-0"
+        >
+          <Avatar className="size-9">
             <AvatarImage
               src={user?.image ?? undefined}
               alt={user?.firstName ?? ""}
@@ -55,31 +59,27 @@ export function ProfileDropdown({ user }: ProfileDropdownProps) {
               {(user?.firstName?.[0] ?? "") + (user?.lastName?.[0] ?? "")}
             </AvatarFallback>
           </Avatar>
-        </DropdownMenuTrigger>
-        <DropdownMenuContent align="end">
-          <DropdownMenuItem asChild>
-            <Link to="/profile">
-              <User />
-              Perfil
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem asChild>
-            <Link to="/categories">
-              <Bookmark />
-              Categorías
-            </Link>
-          </DropdownMenuItem>
-          <DropdownMenuItem
-            onClick={() => {
+        </GlassMenuTrigger>
+        <GlassMenuContent align="end">
+          <GlassMenuItem onSelect={() => navigate({ to: "/profile" })}>
+            <User />
+            Perfil
+          </GlassMenuItem>
+          <GlassMenuItem onSelect={() => navigate({ to: "/categories" })}>
+            <Bookmark />
+            Categorías
+          </GlassMenuItem>
+          <GlassMenuItem
+            onSelect={() => {
               setSelectedTheme(colorScheme);
               setThemeOpen(true);
             }}
           >
             <SunMoon />
             Tema
-          </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
+          </GlassMenuItem>
+        </GlassMenuContent>
+      </GlassMenu>
 
       <Dialog open={themeOpen} onOpenChange={setThemeOpen}>
         <DialogContent>
@@ -108,7 +108,7 @@ export function ProfileDropdown({ user }: ProfileDropdownProps) {
             ))}
           </RadioGroup>
           <DialogFooter>
-            <Button onClick={handleSaveTheme}>Guardar</Button>
+            <GlassButton onClick={handleSaveTheme} size="lg">Guardar</GlassButton>
           </DialogFooter>
         </DialogContent>
       </Dialog>

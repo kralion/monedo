@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSWUpdate } from "@/hooks/use-sw-update";
 import { AlertDialog, AlertDialogContent } from "@/components/ui/alert-dialog";
-import { Button } from "@/components/ui/button";
+import { GlassButton } from "@/components/liquid-glass";
 
 interface ReleaseNotes {
   latest: string;
@@ -63,9 +63,9 @@ export default function UpdateAppDialog() {
             ))}
           </ul>
 
-          <Button onClick={() => updateServiceWorker(true)}>
+          <GlassButton onClick={() => updateServiceWorker(true)} size="lg">
             Actualizar ahora
-          </Button>
+          </GlassButton>
         </div>
       </AlertDialogContent>
     </AlertDialog>

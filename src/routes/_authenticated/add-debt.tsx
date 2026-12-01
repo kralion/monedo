@@ -3,17 +3,11 @@ import { useNeonUser } from "@/hooks/useNeonUser";
 import { useEffect } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { GlassButton } from "@/components/liquid-glass";
+import { GlassSelect } from "@/components/liquid-glass/glass-select";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { IDebt } from "@/interfaces";
 import { useDebtStore } from "@/stores/debt";
 
@@ -140,26 +134,25 @@ function AddDebtPage() {
             )}
           />
         </div>
-        <div className="flex flex-col gap-2">
-          <Label>Estado</Label>
-          <Controller
-            control={control}
-            name="status"
-            render={({ field: { onChange, value } }) => (
-              <Select value={value} onValueChange={onChange}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Seleccionar estado" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="active">Activa</SelectItem>
-                  <SelectItem value="paid">Pagada</SelectItem>
-                  <SelectItem value="overdue">Vencida</SelectItem>
-                  <SelectItem value="partial">Parcial</SelectItem>
-                </SelectContent>
-              </Select>
-            )}
-          />
-        </div>
+        <Controller
+          control={control}
+          name="status"
+          render={({ field: { onChange, value } }) => (
+            <GlassSelect
+              label="Estado"
+              placeholder="Seleccionar estado"
+              value={value}
+              onValueChange={onChange}
+              options={[
+                { value: "active", label: "Activa" },
+                { value: "paid", label: "Pagada" },
+                { value: "overdue", label: "Vencida" },
+                { value: "partial", label: "Parcial" },
+              ]}
+              className="!w-full"
+            />
+          )}
+        />
         <div className="flex flex-col gap-2">
           <Label>Notas</Label>
           <Controller
@@ -175,31 +168,30 @@ function AddDebtPage() {
             )}
           />
         </div>
-        <Button
-          className="rounded-full"
+        <GlassButton
+          material="tinted"
+          className="rounded-full bg-primary text-primary-foreground"
           onClick={handleSubmit(onSubmit)}
           size="lg"
           disabled={loading}
         >
           {loading ? (
-            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white" />
+            <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-current" />
           ) : (
-            <span className="dark:text-black">
-              {id ? "Guardar Cambios" : "Registrar"}
-            </span>
+            <span>{id ? "Guardar Cambios" : "Registrar"}</span>
           )}
-        </Button>
-        <Button
-          variant="destructive"
+        </GlassButton>
+        <GlassButton
+          material="tinted"
           size="lg"
-          className="rounded-full"
+          className="rounded-full bg-destructive text-white"
           onClick={() => {
             reset();
             navigate({ to: "/debts" });
           }}
         >
           Cancelar
-        </Button>
+        </GlassButton>
       </div>
     </div>
   );

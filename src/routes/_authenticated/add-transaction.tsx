@@ -3,16 +3,10 @@ import { useNeonUser } from "@/hooks/useNeonUser";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { GlassButton } from "@/components/liquid-glass";
+import { GlassSelect } from "@/components/liquid-glass/glass-select";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DatePicker } from "@/components/ui/date-picker";
 import { ICategory, IExpense } from "@/interfaces";
@@ -167,29 +161,27 @@ function AddTransactionPage() {
               />
             )}
           />
-          <Select
-            value={category?.id ? String(category.id) : undefined}
+          <GlassSelect
+            label="Categoría"
+            placeholder="Seleccionar categoría"
+            value={category?.id ? String(category.id) : null}
             onValueChange={(value) =>
               setCategory(categories.find((c) => String(c.id) === value))
             }
-          >
-            <SelectTrigger className="w-full">
-              <SelectValue placeholder="Categoría" />
-            </SelectTrigger>
-            <SelectContent>
-              {categories.map((item) => (
-                <SelectItem key={item.id} value={String(item.id)}>
-                  <div className="flex flex-row gap-3 items-center">
-                    <div
-                      className="h-5 w-5 rounded-full"
-                      style={{ backgroundColor: item.color }}
-                    />
-                    <span>{item.label}</span>
-                  </div>
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+            options={categories.map((item) => ({
+              value: String(item.id),
+              label: (
+                <div className="flex flex-row gap-3 items-center">
+                  <div
+                    className="h-5 w-5 rounded-full"
+                    style={{ backgroundColor: item.color }}
+                  />
+                  <span>{item.label}</span>
+                </div>
+              ),
+            }))}
+            className="!w-full"
+          />
           <Controller
             control={control}
             name="description"
@@ -212,31 +204,30 @@ function AddTransactionPage() {
               />
             )}
           />
-          <Button
-            className="rounded-full"
+          <GlassButton
+            material="tinted"
+            className="rounded-full bg-primary text-primary-foreground"
             onClick={handleSubmit(onSubmit)}
             size="lg"
             disabled={loading}
           >
             {loading ? (
-              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white" />
+              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-current" />
             ) : (
-              <span className="dark:text-black">
-                {id ? "Guardar Cambios" : "Registrar"}
-              </span>
+              <span>{id ? "Guardar Cambios" : "Registrar"}</span>
             )}
-          </Button>
-          <Button
-            variant="destructive"
+          </GlassButton>
+          <GlassButton
+            material="tinted"
             size="lg"
-            className="rounded-full"
+            className="rounded-full bg-destructive text-white"
             onClick={() => {
               reset();
               navigate({ to: "/" });
             }}
           >
             Cancelar
-          </Button>
+          </GlassButton>
         </TabsContent>
         <TabsContent value="ingreso" className="flex flex-col gap-6 mt-6">
           <input
@@ -258,53 +249,51 @@ function AddTransactionPage() {
               className="min-h-[100px]"
             />
           </div>
-          <div className="flex flex-col gap-2">
-            <Label>Vincular a deuda (opcional)</Label>
-            <Select
-              value={incomeDebtId ? String(incomeDebtId) : "none"}
-              onValueChange={(value) =>
-                setIncomeDebtId(value === "none" ? null : Number(value))
-              }
-            >
-              <SelectTrigger className="w-full">
-                <SelectValue placeholder="Ninguna" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">Ninguna</SelectItem>
-                {debts
-                  .filter((d) => d.status !== "paid")
-                  .map((debt) => (
-                    <SelectItem key={debt.id} value={String(debt.id)}>
-                      {debt.name} — S/. {debt.amount.toFixed(2)}
-                    </SelectItem>
-                  ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <GlassSelect
+            label="Vincular a deuda (opcional)"
+            placeholder="Ninguna"
+            value={incomeDebtId ? String(incomeDebtId) : "none"}
+            onValueChange={(value) =>
+              setIncomeDebtId(
+                value === "none" || value === null ? null : Number(value),
+              )
+            }
+            options={[
+              { value: "none", label: "Ninguna" },
+              ...debts
+                .filter((d) => d.status !== "paid")
+                .map((debt) => ({
+                  value: String(debt.id),
+                  label: `${debt.name} — S/. ${debt.amount.toFixed(2)}`,
+                })),
+            ]}
+            className="!w-full"
+          />
           <div className="flex flex-col gap-2">
             <Label>Fecha</Label>
             <DatePicker date={incomeDate} onDateChange={(d) => setIncomeDate(d ?? new Date())} />
           </div>
-          <Button
-            className="rounded-full"
+          <GlassButton
+            material="tinted"
+            className="rounded-full bg-primary text-primary-foreground"
             onClick={onIncomeSubmit}
             size="lg"
             disabled={incomeLoading}
           >
             {incomeLoading ? (
-              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-white" />
+              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-current" />
             ) : (
-              <span className="dark:text-black">Registrar</span>
+              <span>Registrar</span>
             )}
-          </Button>
-          <Button
-            variant="destructive"
+          </GlassButton>
+          <GlassButton
+            material="tinted"
             size="lg"
-            className="rounded-full"
+            className="rounded-full bg-destructive text-white"
             onClick={() => navigate({ to: "/" })}
           >
             Cancelar
-          </Button>
+          </GlassButton>
         </TabsContent>
       </Tabs>
     </div>
