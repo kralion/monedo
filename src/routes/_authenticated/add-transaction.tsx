@@ -2,7 +2,7 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useNeonUser } from "@/hooks/useNeonUser";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { GlassButton } from "@/components/liquid-glass";
 import { GlassSelect } from "@/components/liquid-glass/glass-select";
 import { Textarea } from "@/components/ui/textarea";

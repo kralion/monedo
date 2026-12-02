@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { uploadProfileImage } from "../api/services";
 import { updateProfileImage } from "../api/db";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 
 interface ProfileStore {
   uploading: boolean;

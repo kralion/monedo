@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { HeadContent, Outlet, createRootRoute } from "@tanstack/react-router";
 import { AuthProvider } from "@/store/auth";
-import { Toaster } from "sonner";
+import { GlassToaster } from "@/components/liquid-glass/glass-toast";
 import "../styles.css";
 import { seo } from "@/lib/seo";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -49,7 +49,7 @@ function RootComponent() {
         <AuthProvider>
           <TooltipProvider>
             <Outlet />
-            <Toaster position="top-center" richColors />
+            <GlassToaster />
             <UpdateAppDialog />
           </TooltipProvider>
         </AuthProvider>

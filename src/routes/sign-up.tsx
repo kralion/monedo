@@ -4,7 +4,7 @@ import { authClient } from "@/auth";
 import { GlassButton } from "@/components/liquid-glass";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import authBg from "@/assets/auth-bg.jpg";
 import logo from "@/assets/logo.png";
 

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useBalanceAdjustmentStore } from "@/stores/balance-adjustment";
 import { useNeonUser } from "@/hooks/useNeonUser";
-import { toast } from "sonner";
+import { toast } from "@/components/liquid-glass/glass-toast";
 import { GlassButton } from "@/components/liquid-glass";
 import {
   GlassDialog,
