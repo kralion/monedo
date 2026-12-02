@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSWUpdate } from "@/hooks/use-sw-update";
-import { AlertDialog, AlertDialogContent } from "@/components/ui/alert-dialog";
 import { GlassButton } from "@/components/liquid-glass";
+import { GlassDialog, GlassDialogContent } from "@/components/liquid-glass/glass-dialog";
 
 interface ReleaseNotes {
   latest: string;
@@ -30,7 +30,7 @@ async function fetchReleaseNotes(): Promise<ReleaseNotes | null> {
 }
 
 export default function UpdateAppDialog() {
-  const { needRefresh, updateServiceWorker, close } = useSWUpdate();
+  const { needRefresh, updateServiceWorker } = useSWUpdate();
   const [items, setItems] = useState<string[]>(FALLBACK_ITEMS);
 
   useEffect(() => {
@@ -46,8 +46,8 @@ export default function UpdateAppDialog() {
   }, [needRefresh]);
 
   return (
-    <AlertDialog open={needRefresh}>
-      <AlertDialogContent className="w-xs" onEscapeKeyDown={close}>
+    <GlassDialog alert open={needRefresh}>
+      <GlassDialogContent className="w-xs">
         <div className="flex flex-col gap-4">
           <img
             src="https://img.icons8.com/?size=96&id=1s0bopAGAW10&format=gif&color=f7f7f7"
@@ -67,7 +67,7 @@ export default function UpdateAppDialog() {
             Actualizar ahora
           </GlassButton>
         </div>
-      </AlertDialogContent>
-    </AlertDialog>
+      </GlassDialogContent>
+    </GlassDialog>
   );
 }

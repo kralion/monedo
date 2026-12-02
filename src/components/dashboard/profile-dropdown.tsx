@@ -10,12 +10,11 @@ import {
 } from "@/components/liquid-glass/glass-menu";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-} from "@/components/ui/dialog";
+  GlassDialog,
+  GlassDialogContent,
+  GlassDialogTitle,
+  GlassDialogFooter,
+} from "@/components/liquid-glass/glass-dialog";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { User, Bookmark, SunMoon } from "lucide-react";
 import darkThemeImg from "@/assets/images/dark.png";
@@ -81,11 +80,9 @@ export function ProfileDropdown({ user }: ProfileDropdownProps) {
         </GlassMenuContent>
       </GlassMenu>
 
-      <Dialog open={themeOpen} onOpenChange={setThemeOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Tema</DialogTitle>
-          </DialogHeader>
+      <GlassDialog open={themeOpen} onOpenChange={setThemeOpen}>
+        <GlassDialogContent>
+          <GlassDialogTitle>Tema</GlassDialogTitle>
           <RadioGroup
             value={selectedTheme}
             onValueChange={(v) => setSelectedTheme(v as "light" | "dark")}
@@ -107,11 +104,11 @@ export function ProfileDropdown({ user }: ProfileDropdownProps) {
               </label>
             ))}
           </RadioGroup>
-          <DialogFooter>
+          <GlassDialogFooter>
             <GlassButton onClick={handleSaveTheme} size="lg">Guardar</GlassButton>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </GlassDialogFooter>
+        </GlassDialogContent>
+      </GlassDialog>
     </>
   );
 }

@@ -5,16 +5,15 @@ import { useBalanceAdjustmentStore } from "@/stores/balance-adjustment";
 import { useNeonUser } from "@/hooks/useNeonUser";
 import { toast } from "sonner";
 import { GlassButton } from "@/components/liquid-glass";
+import {
+  GlassDialog,
+  GlassDialogContent,
+  GlassDialogTitle,
+  GlassDialogDescription,
+  GlassDialogFooter,
+} from "@/components/liquid-glass/glass-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
 import { XIcon } from "lucide-react";
 
 export function BalanceAdjustmentDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -47,14 +46,12 @@ export function BalanceAdjustmentDialog({ open, onOpenChange }: { open: boolean;
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>Rebalance de Balance</DialogTitle>
-          <DialogDescription>
-            Ajusta manualmente tu balance actual. Puede ser positivo o negativo.
-          </DialogDescription>
-        </DialogHeader>
+    <GlassDialog open={open} onOpenChange={onOpenChange}>
+      <GlassDialogContent className="max-w-md">
+        <GlassDialogTitle>Rebalance de Balance</GlassDialogTitle>
+        <GlassDialogDescription>
+          Ajusta manualmente tu balance actual. Puede ser positivo o negativo.
+        </GlassDialogDescription>
         <form onSubmit={handleSubmit}>
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
@@ -92,7 +89,7 @@ export function BalanceAdjustmentDialog({ open, onOpenChange }: { open: boolean;
               </div>
             )}
           </div>
-          <DialogFooter className="gap-2">
+          <GlassDialogFooter className="gap-2">
             {balanceAdjustment !== 0 && (
               <GlassButton
                 type="button"
@@ -108,9 +105,9 @@ export function BalanceAdjustmentDialog({ open, onOpenChange }: { open: boolean;
             <GlassButton type="submit" disabled={loading} className="flex-1" size="lg">
               {loading ? "Guardando..." : balanceAdjustment !== 0 ? "Actualizar" : "Aplicar reajuste"}
             </GlassButton>
-          </DialogFooter>
+          </GlassDialogFooter>
         </form>
-      </DialogContent>
-    </Dialog>
+      </GlassDialogContent>
+    </GlassDialog>
   );
 }

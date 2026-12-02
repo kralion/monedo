@@ -1,21 +1,3 @@
-'use client'
-
-// GlassButton — a button made of liquid glass. It swells under the pointer and grows when pressed.
-// A pointer that holds it and drags away pulls it after itself, stretched like gel (`pull={false}`
-// keeps it in its place).
-//
-//   <GlassButton icon={<ArrowRight />}>Get started</GlassButton>                     // clear glass
-//   <GlassButton material="tinted" className="bg-blue-500 text-white">Save</GlassButton>
-//   <GlassButton asChild><Link href="/docs">Read the docs</Link></GlassButton>       // any element
-//
-// Clear glass bends the page behind it. Tinted glass takes its colour from the button's
-// own CSS background, so you colour it with a normal class. With `asChild` the glass goes
-// on your own element (a router link, an <a>) instead of a <button>.
-//
-// The button itself is UI SDK's: return a Promise from `onClick` and it stays pending
-// (no second press, announced to screen readers) until it settles. Needs @ui-sdk/core
-// and @ui-sdk/react. COPY VERBATIM. MIT.
-
 import { Button } from '@ui-sdk/react/button'
 import { Children, cloneElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
@@ -28,7 +10,7 @@ export type GlassButtonProps = {
   /** Glass look. Default `clear`. */
   material?: GlassMaterial
   size?: GlassButtonSize
-  /** An icon element (e.g. a lucide-react icon). */
+  /** An icon element (e.g. a Hugeicons icon). */
   icon?: ReactNode
   iconPosition?: 'start' | 'end'
   /** Clear glass: how much tint covers the backdrop (0–1). */

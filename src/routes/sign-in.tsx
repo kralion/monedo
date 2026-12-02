@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { authClient } from "@/auth";
-import { GlassButton } from "@/components/liquid-glass";
+import { GlassActionButton, GlassButton } from "@/components/liquid-glass";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
@@ -15,12 +15,8 @@ export const Route = createFileRoute("/sign-in")({
 function SignInPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-
+  async function signIn() {
     try {
       const { error } = await authClient.signIn.email({
         email,
@@ -31,7 +27,7 @@ function SignInPage() {
 
       if (error) {
         toast.error(error.message ?? "Credenciales inválidas");
-        return;
+        throw error;
       }
 
       // Redirect explícito tras login exitoso
@@ -39,9 +35,12 @@ function SignInPage() {
     } catch (err) {
       console.error("Login exception:", err);
       toast.error("Error al iniciar sesión");
-    } finally {
-      setLoading(false);
     }
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    signIn();
   }
 
   async function handleGoogleSignIn() {
@@ -92,13 +91,17 @@ function SignInPage() {
               required
             />
           </div>
-          <GlassButton type="submit" size="lg" disabled={loading}>
-            {loading ? (
-              <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-current" />
-            ) : (
-              "Iniciar Sesión"
-            )}
-          </GlassButton>
+          <GlassActionButton
+            type="submit"
+            size="lg"
+            material="tinted"
+            className="bg-neutral-900 text-white"
+            pendingLabel="Iniciando..."
+            successLabel="¡Listo!"
+            onAction={signIn}
+          >
+            Iniciar Sesión
+          </GlassActionButton>
         </form>
         <div className="relative my-3">
           <div className="absolute inset-0 flex items-center">
@@ -117,7 +120,7 @@ function SignInPage() {
         >
           <img
             src="https://img.icons8.com/?size=96&id=17949&format=png"
-            className="size-4"
+            className="size-4 bg-gray-100 p-1 rounded"
           />
           Continuar con Google
         </GlassButton>

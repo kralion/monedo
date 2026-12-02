@@ -6,13 +6,12 @@ import { GlassButton } from "@/components/liquid-glass";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+  GlassDialog,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+} from "@/components/liquid-glass/glass-dialog";
 import { usePurgeStore } from "../stores/usePurgeStore";
 
 interface PurgeMonthDialogProps {
@@ -52,16 +51,14 @@ export function PurgeMonthDialog({ open, onOpenChange }: PurgeMonthDialogProps) 
     !monthResult;
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogContent className="max-w-md">
-        <DialogHeader>
-          <DialogTitle>Purgar meses anteriores</DialogTitle>
-          <DialogDescription>
-            Elimina todos los gastos anteriores al mes actual. Los ingresos, las
-            categorías y las deudas no se modifican. Esta acción no se puede
-            deshacer.
-          </DialogDescription>
-        </DialogHeader>
+    <GlassDialog open={open} onOpenChange={handleOpenChange}>
+      <GlassDialogContent className="max-w-md">
+        <GlassDialogTitle>Purgar meses anteriores</GlassDialogTitle>
+        <GlassDialogDescription>
+          Elimina todos los gastos anteriores al mes actual. Los ingresos, las
+          categorías y las deudas no se modifican. Esta acción no se puede
+          deshacer.
+        </GlassDialogDescription>
         <form className="grid gap-4 py-4">
           <GlassButton
             type="button"
@@ -123,7 +120,7 @@ export function PurgeMonthDialog({ open, onOpenChange }: PurgeMonthDialogProps) 
             </div>
           )}
         </form>
-        <DialogFooter className="gap-2">
+        <GlassDialogFooter className="gap-2">
           <GlassButton
             type="button"
             material={monthResult ? "clear" : "tinted"}
@@ -147,8 +144,8 @@ export function PurgeMonthDialog({ open, onOpenChange }: PurgeMonthDialogProps) 
           >
             {monthLoading ? "Purgando..." : "Purgar gastos"}
           </GlassButton>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+        </GlassDialogFooter>
+      </GlassDialogContent>
+    </GlassDialog>
   );
 }

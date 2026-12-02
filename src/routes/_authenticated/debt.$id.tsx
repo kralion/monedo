@@ -1,14 +1,12 @@
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+  GlassDialogTrigger,
+} from "@/components/liquid-glass/glass-dialog";
 import { Badge } from "@/components/ui/badge";
 import { GlassButton } from "@/components/liquid-glass";
 import { Separator } from "@/components/ui/separator";
@@ -136,32 +134,24 @@ function DebtDetailsPage() {
               Editar
             </Link>
           </GlassButton>
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <GlassButton material="tinted" size="lg" className="bg-destructive text-white w-full">
-                Eliminar
-              </GlassButton>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  Esta acción eliminará la deuda seleccionada y no se puede
-                  deshacer
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel variant="destructive" size="lg">Cancelar</AlertDialogCancel>
-                <AlertDialogAction
-                  onClick={handleDelete}
-                  className="bg-destructive text-white"
-                  size="lg"
-                >
+          <GlassDialog alert>
+            <GlassDialogTrigger material="tinted" size="lg" className="bg-destructive text-white w-full">
+              Eliminar
+            </GlassDialogTrigger>
+            <GlassDialogContent>
+              <GlassDialogTitle>¿Estás seguro?</GlassDialogTitle>
+              <GlassDialogDescription>
+                Esta acción eliminará la deuda seleccionada y no se puede
+                deshacer
+              </GlassDialogDescription>
+              <GlassDialogFooter>
+                <GlassDialogClose variant="destructive">Cancelar</GlassDialogClose>
+                <GlassDialogClose variant="destructive" onClick={handleDelete}>
                   Eliminar
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
+                </GlassDialogClose>
+              </GlassDialogFooter>
+            </GlassDialogContent>
+          </GlassDialog>
         </div>
       </div>
     </div>

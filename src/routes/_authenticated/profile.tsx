@@ -3,22 +3,20 @@ import { useNeonUser } from "@/hooks/useNeonUser";
 import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { GlassButton } from "@/components/liquid-glass";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ArrowLeft, LogOut } from "lucide-react";
 import { authClient } from "@/auth";
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+  GlassDialogTrigger,
+} from "@/components/liquid-glass/glass-dialog";
 import { ProfileImageUpload } from "@/components/profile/components/ProfileImageUpload";
 import { PurgeMonthDialog } from "@/features/data-purge";
 
@@ -142,28 +140,24 @@ function ProfilePage() {
       </div>
 
       <div className="mt-12">
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <GlassButton material="tinted" size="lg" className="bg-destructive text-white w-full">
-              <LogOut className="w-4 h-4 mr-2" />
-              Cerrar sesión
-            </GlassButton>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>¿Cerrar sesión?</AlertDialogTitle>
-              <AlertDialogDescription>
-                ¿Estás seguro de que quieres cerrar sesión?
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel variant="destructive" size="lg">Cancelar</AlertDialogCancel>
-              <AlertDialogAction onClick={handleSignOut} size="lg">
+        <GlassDialog alert>
+          <GlassDialogTrigger material="tinted" size="lg" className="bg-destructive text-white w-full">
+            <LogOut className="w-4 h-4 mr-2" />
+            Cerrar sesión
+          </GlassDialogTrigger>
+          <GlassDialogContent>
+            <GlassDialogTitle>¿Cerrar sesión?</GlassDialogTitle>
+            <GlassDialogDescription>
+              ¿Estás seguro de que quieres cerrar sesión?
+            </GlassDialogDescription>
+            <GlassDialogFooter>
+              <GlassDialogClose variant="destructive">Cancelar</GlassDialogClose>
+              <GlassDialogClose variant="destructive" onClick={handleSignOut}>
                 Cerrar sesión
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+              </GlassDialogClose>
+            </GlassDialogFooter>
+          </GlassDialogContent>
+        </GlassDialog>
       </div>
     </div>
   );

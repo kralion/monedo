@@ -10,16 +10,14 @@ import { IIncome } from "@/interfaces";
 import { useIncomeStore } from "@/stores/income";
 import { useNavigate, useRouter } from "@tanstack/react-router";
 import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+  GlassDialogTrigger,
+} from "@/components/liquid-glass/glass-dialog";
 import { ArrowLeft } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated/edit/$id")({
@@ -191,32 +189,24 @@ function EditIncomePage() {
               >
                 Editar
               </GlassButton>
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <GlassButton material="tinted" size="lg" className="bg-destructive text-white w-full">
-                    Eliminar
-                  </GlassButton>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>¿Estás seguro?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Esta acción eliminará el ingreso seleccionado y no se
-                      puede deshacer
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel variant="destructive" size="lg">Cancelar</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={handleDelete}
-                      className="bg-destructive text-white"
-                      size="lg"
-                    >
+              <GlassDialog alert>
+                <GlassDialogTrigger material="tinted" size="lg" className="bg-destructive text-white w-full">
+                  Eliminar
+                </GlassDialogTrigger>
+                <GlassDialogContent>
+                  <GlassDialogTitle>¿Estás seguro?</GlassDialogTitle>
+                  <GlassDialogDescription>
+                    Esta acción eliminará el ingreso seleccionado y no se
+                    puede deshacer
+                  </GlassDialogDescription>
+                  <GlassDialogFooter>
+                    <GlassDialogClose variant="destructive">Cancelar</GlassDialogClose>
+                    <GlassDialogClose variant="destructive" onClick={handleDelete}>
                       Eliminar
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
+                    </GlassDialogClose>
+                  </GlassDialogFooter>
+                </GlassDialogContent>
+              </GlassDialog>
             </div>
           </>
         )}

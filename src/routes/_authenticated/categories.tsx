@@ -8,15 +8,14 @@ import { Plus, Pencil, ArrowLeft } from "lucide-react";
 import { GlassButton } from "@/components/liquid-glass";
 import { Input } from "@/components/ui/input";
 import {
-  Dialog,
-  DialogClose,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+  GlassDialogTrigger,
+} from "@/components/liquid-glass/glass-dialog";
 
 const PRESET_COLORS = [
   "#41D29B",
@@ -116,19 +115,15 @@ function CategoriesPage() {
       </Link>
       <div className="flex flex-row items-center justify-between mb-8">
         <h1 className="text-3xl md:text-5xl font-bold">Categorías</h1>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <GlassButton size="sm" className="size-8 !px-0" aria-label="Agregar categoría">
-              <Plus />
-            </GlassButton>
-          </DialogTrigger>
-          <DialogContent>
-            <DialogHeader>
-              <DialogTitle>Nueva categoría</DialogTitle>
-              <DialogDescription>
-                Crea una categoría para clasificar tus gastos.
-              </DialogDescription>
-            </DialogHeader>
+        <GlassDialog open={open} onOpenChange={setOpen}>
+          <GlassDialogTrigger size="sm" className="size-8 !px-0" aria-label="Agregar categoría">
+            <Plus />
+          </GlassDialogTrigger>
+          <GlassDialogContent>
+            <GlassDialogTitle>Nueva categoría</GlassDialogTitle>
+            <GlassDialogDescription>
+              Crea una categoría para clasificar tus gastos.
+            </GlassDialogDescription>
             <Input
               placeholder="Nombre de la categoría"
               value={label}
@@ -147,18 +142,14 @@ function CategoriesPage() {
                 />
               ))}
             </div>
-            <DialogFooter>
-              <DialogClose asChild>
-                <GlassButton material="tinted" className="bg-destructive text-white" size="lg">
-                  Cancelar
-                </GlassButton>
-              </DialogClose>
+            <GlassDialogFooter>
+              <GlassDialogClose variant="destructive">Cancelar</GlassDialogClose>
               <GlassButton onClick={handleSubmit} disabled={loading} size="lg">
                 {loading ? "Guardando..." : "Guardar"}
               </GlassButton>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
+            </GlassDialogFooter>
+          </GlassDialogContent>
+        </GlassDialog>
       </div>
       <div className="flex flex-col gap-2">
         {categories.map((cat) => (
@@ -183,14 +174,12 @@ function CategoriesPage() {
           </div>
         ))}
       </div>
-      <Dialog open={editOpen} onOpenChange={setEditOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Editar categoría</DialogTitle>
-            <DialogDescription>
-              Modifica el nombre o color de la categoría.
-            </DialogDescription>
-          </DialogHeader>
+      <GlassDialog open={editOpen} onOpenChange={setEditOpen}>
+        <GlassDialogContent>
+          <GlassDialogTitle>Editar categoría</GlassDialogTitle>
+          <GlassDialogDescription>
+            Modifica el nombre o color de la categoría.
+          </GlassDialogDescription>
           <Input
             placeholder="Nombre de la categoría"
             value={editLabel}
@@ -209,7 +198,7 @@ function CategoriesPage() {
               />
             ))}
           </div>
-          <DialogFooter>
+          <GlassDialogFooter>
             <GlassButton
               material="tinted"
               onClick={() => {
@@ -223,17 +212,13 @@ function CategoriesPage() {
             >
               Eliminar
             </GlassButton>
-            <DialogClose asChild>
-              <GlassButton material="tinted" className="bg-destructive text-white" size="lg">
-                Cancelar
-              </GlassButton>
-            </DialogClose>
+            <GlassDialogClose variant="destructive">Cancelar</GlassDialogClose>
             <GlassButton onClick={handleEditSubmit} disabled={loading} size="lg">
               {loading ? "Guardando..." : "Guardar"}
             </GlassButton>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+          </GlassDialogFooter>
+        </GlassDialogContent>
+      </GlassDialog>
     </div>
   );
 }
