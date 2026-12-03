@@ -3,6 +3,7 @@ import { useNeonUser } from "@/hooks/useNeonUser";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { GlassButton } from "@/components/liquid-glass";
+import { Money } from "@/components/money";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Separator } from "@/components/ui/separator";
@@ -31,7 +32,7 @@ function EditIncomePage() {
     useIncomeStore();
   const navigate = useNavigate();
   const router = useRouter();
-  const [isEditing, setIsEditing] = useState(false);
+  const [isEditing, setIsEditing] = useState(true);
 
   const {
     register,
@@ -93,11 +94,11 @@ function EditIncomePage() {
         <div className="w-fit">
           <GlassButton
             size="lg"
-            icon={<ArrowLeft />}
-            iconPosition="start"
+            className="w-12 !px-0"
+            aria-label="Volver atrás"
             onClick={() => router.history.back()}
           >
-            Atras
+            <ArrowLeft />
           </GlassButton>
         </div>
         <div className="flex flex-col gap-4 items-center">
@@ -125,7 +126,7 @@ function EditIncomePage() {
             <div className="flex flex-col gap-2">
               <Label>Monto (S/)</Label>
               <input
-                type="number"
+                type="text"
                 step="0.01"
                 inputMode="decimal"
                 className="h-36 text-5xl text-center font-bold dark:text-white bg-transparent border-none focus:outline-none w-full"
@@ -158,12 +159,30 @@ function EditIncomePage() {
             >
               Cancelar
             </GlassButton>
+            <GlassDialog alert>
+              <GlassDialogTrigger material="tinted" size="lg" className="bg-destructive text-white w-full">
+                Eliminar
+              </GlassDialogTrigger>
+              <GlassDialogContent>
+                <GlassDialogTitle>¿Estás seguro?</GlassDialogTitle>
+                <GlassDialogDescription>
+                  Esta acción eliminará el ingreso seleccionado y no se puede
+                  deshacer
+                </GlassDialogDescription>
+                <GlassDialogFooter>
+                  <GlassDialogClose variant="destructive">Cancelar</GlassDialogClose>
+                  <GlassDialogClose variant="destructive" onClick={handleDelete}>
+                    Eliminar
+                  </GlassDialogClose>
+                </GlassDialogFooter>
+              </GlassDialogContent>
+            </GlassDialog>
           </form>
         ) : (
           <>
             <div className="flex flex-col gap-4 items-center">
               <p className="text-5xl font-bold tracking-tighter">
-                S/ {Number(income.amount).toFixed(2)}
+                <Money value={income.amount} />
               </p>
               <p className="text-lg text-muted-foreground">
                 {income.description}
@@ -189,24 +208,6 @@ function EditIncomePage() {
               >
                 Editar
               </GlassButton>
-              <GlassDialog alert>
-                <GlassDialogTrigger material="tinted" size="lg" className="bg-destructive text-white w-full">
-                  Eliminar
-                </GlassDialogTrigger>
-                <GlassDialogContent>
-                  <GlassDialogTitle>¿Estás seguro?</GlassDialogTitle>
-                  <GlassDialogDescription>
-                    Esta acción eliminará el ingreso seleccionado y no se
-                    puede deshacer
-                  </GlassDialogDescription>
-                  <GlassDialogFooter>
-                    <GlassDialogClose variant="destructive">Cancelar</GlassDialogClose>
-                    <GlassDialogClose variant="destructive" onClick={handleDelete}>
-                      Eliminar
-                    </GlassDialogClose>
-                  </GlassDialogFooter>
-                </GlassDialogContent>
-              </GlassDialog>
             </div>
           </>
         )}

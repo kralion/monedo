@@ -1,4 +1,5 @@
 import { GlassButton } from "@/components/liquid-glass";
+import { Money } from "@/components/money";
 
 export default function Yape() {
   return (
@@ -21,7 +22,7 @@ export default function Yape() {
           Monto de yapeo
         </p>
         <GlassButton size="lg" disabled className="font-bold">
-          <span> S/ 15.00</span>
+          <Money value={15} />
         </GlassButton>
       </div>
       <p className="text-sm text-foreground select-text dark:text-white">

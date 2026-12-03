@@ -4,6 +4,7 @@ import { create } from "zustand";
 import {
   addDebt,
   deleteDebt,
+  deleteDebts,
   getDebtById,
   getDebts,
   updateDebt,
@@ -142,6 +143,39 @@ export const useDebtStore = create<DebtStore>((set, get) => ({
       set({ debts: originalDebts, debt: originalDebt, loading: false });
       console.error("Error deleting debt:", error);
       toast.error("Ocurrió un error al eliminar la deuda");
+      throw error;
+    }
+  },
+
+  deleteDebts: async (ids: number[]) => {
+    if (ids.length === 0) return;
+
+    const originalDebts = [...get().debts];
+    const originalDebt = get().debt;
+
+    set((state) => ({
+      debts: state.debts.filter((d) => !ids.includes(d.id)),
+      loading: true,
+    }));
+
+    try {
+      await deleteDebts(ids);
+
+      set((state) => ({
+        loading: false,
+        debt:
+          state.debt && ids.includes(state.debt.id) ? null : state.debt,
+      }));
+
+      toast.success(
+        ids.length === 1
+          ? "Deuda eliminada exitosamente"
+          : `${ids.length} deudas eliminadas exitosamente`,
+      );
+    } catch (error) {
+      set({ debts: originalDebts, debt: originalDebt, loading: false });
+      console.error("Error deleting debts:", error);
+      toast.error("Ocurrió un error al eliminar las deudas");
       throw error;
     }
   },

@@ -4,6 +4,7 @@ import { memo, useEffect, useMemo, useState } from "react";
 import Chart from "@/components/statistics/chart";
 import PieChart from "@/components/statistics/pie-chart";
 import { Transaction } from "@/components/transaction";
+import { Money } from "@/components/money";
 import { GlassTabs } from "@/components/liquid-glass";
 import { Separator } from "@/components/ui/separator";
 import { IExpense, IIncome, TransactionType } from "@/interfaces";
@@ -107,7 +108,7 @@ const IncomeTransaction = memo(function IncomeTransaction({
         </div>
         <div className="flex flex-row items-center gap-4">
           <p className="md:text-xl font-semibold text-green-500 dark:text-green-400">
-            S/{Number(income.amount).toFixed(2)}
+            <Money value={income.amount} />
           </p>
           <ChevronRight className="w-5 h-5 text-gray-500" />
         </div>
@@ -196,7 +197,7 @@ function StatisticsPage() {
 
   return (
     <div className="py-4 bg-white dark:bg-zinc-900 max-w-4xl mx-auto">
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col ">
         <div className="flex flex-row justify-between p-4">
           <h1 className="text-4xl font-bold md:text-5xl">Estadísticas</h1>
         </div>

@@ -1,6 +1,6 @@
 import { db } from "@/db";
-import { debts } from "@/schema";
-import { eq, desc } from "drizzle-orm";
+import { debts, incomes } from "@/schema";
+import { eq, desc, inArray } from "drizzle-orm";
 
 export const getDebts = async (userId: string) => {
   return db
@@ -87,7 +87,23 @@ export const updateDebt = async ({
   return row;
 };
 
+const detachIncomesFromDebts = async (ids: number[]) => {
+  if (ids.length === 0) return;
+  await db
+    .update(incomes)
+    .set({ id_debt: null })
+    .where(inArray(incomes.id_debt, ids));
+};
+
 export const deleteDebt = async (id: number) => {
+  await detachIncomesFromDebts([id]);
   await db.delete(debts).where(eq(debts.id, id));
+  return { success: true };
+};
+
+export const deleteDebts = async (ids: number[]) => {
+  if (ids.length === 0) return { success: true };
+  await detachIncomesFromDebts(ids);
+  await db.delete(debts).where(inArray(debts.id, ids));
   return { success: true };
 };

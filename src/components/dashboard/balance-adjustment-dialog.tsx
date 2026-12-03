@@ -14,6 +14,7 @@ import {
 } from "@/components/liquid-glass/glass-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Money } from "@/components/money";
 import { XIcon } from "lucide-react";
 
 export function BalanceAdjustmentDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
@@ -58,7 +59,8 @@ export function BalanceAdjustmentDialog({ open, onOpenChange }: { open: boolean;
               <Label htmlFor="amount">Monto del reajuste (S/.)</Label>
               <Input
                 id="amount"
-                type="number"
+                type="text"
+                inputMode="decimal"
                 step="0.01"
                 placeholder="Ej: 50.00 o -25.50"
                 value={amount}
@@ -85,24 +87,34 @@ export function BalanceAdjustmentDialog({ open, onOpenChange }: { open: boolean;
             {balanceAdjustment !== 0 && (
               <div className="flex items-center gap-2 text-sm text-muted-foreground p-3 bg-muted/50 rounded-lg">
                 <XIcon className="w-4 h-4" />
-                <span>Reajuste actual: S/. {balanceAdjustment.toFixed(2)}</span>
+                <span>Reajuste actual: <Money value={balanceAdjustment} /></span>
               </div>
             )}
           </div>
           <GlassDialogFooter className="gap-2">
+            <GlassButton
+              type="button"
+              material="tinted"
+              onClick={() => onOpenChange(false)}
+              disabled={loading || isClearing}
+              className="bg-destructive text-white sm:flex-1"
+              size="lg"
+            >
+              Cancelar
+            </GlassButton>
             {balanceAdjustment !== 0 && (
               <GlassButton
                 type="button"
                 material="tinted"
                 onClick={handleClear}
                 disabled={loading || isClearing}
-                className="bg-destructive text-white flex-1"
+                className="bg-destructive text-white sm:flex-1"
                 size="lg"
               >
                 {isClearing ? "Eliminando..." : "Eliminar reajuste"}
               </GlassButton>
             )}
-            <GlassButton type="submit" disabled={loading} className="flex-1" size="lg">
+            <GlassButton type="submit" disabled={loading} className="sm:flex-1" size="lg">
               {loading ? "Guardando..." : balanceAdjustment !== 0 ? "Actualizar" : "Aplicar reajuste"}
             </GlassButton>
           </GlassDialogFooter>

@@ -13,6 +13,7 @@ import {
 import { useEffect, useState } from "react";
 import { Skeleton } from "@/components/ui/skeleton";
 import { BalanceAdjustmentDialog } from "./balance-adjustment-dialog";
+import { Money } from "@/components/money";
 import { getLocalMonthRange } from "@/lib/rangeDate";
 
 export function CardSkeleton() {
@@ -65,14 +66,18 @@ export default function Card() {
             <div className="flex flex-col gap-2">
               <h2 className="text-xl text-white">Balance</h2>
               <p className="text-4xl font-bold text-white">
-                S/. {isVisible ? adjustedBalance.toFixed(2) : "*".repeat(8)}
+                {isVisible ? (
+                  <Money value={adjustedBalance} />
+                ) : (
+                  "*".repeat(8)
+                )}
               </p>
               <span className="text-xs text-white/80">{monthRange.label}</span>
               {balanceAdjustment !== 0 && (
                 <span className="text-xs text-white/80 flex items-center gap-1">
                   <RotateCcw className="w-3 h-3" />
                   Reajuste: {balanceAdjustment > 0 ? "+" : ""}
-                  {balanceAdjustment.toFixed(2)}
+                  <Money value={balanceAdjustment} showCurrency={false} />
                 </span>
               )}
             </div>
@@ -106,7 +111,11 @@ export default function Card() {
                 <span className="text-white ">Gastos</span>
               </div>
               <p className="md:text-xl text-lg text-white ">
-                {isVisible ? totalExpenses.toFixed(2) : "*".repeat(8)}
+                {isVisible ? (
+                  <Money value={totalExpenses} showCurrency={false} />
+                ) : (
+                  "*".repeat(8)
+                )}
               </p>
             </div>
             <div className="flex flex-col gap-2 items-end">
@@ -115,7 +124,11 @@ export default function Card() {
                 <span className="text-white ">Ingresos</span>
               </div>
               <p className="md:text-xl text-lg text-white">
-                {isVisible ? totalIncome.toFixed(2) : "*".repeat(8)}
+                {isVisible ? (
+                  <Money value={totalIncome} showCurrency={false} />
+                ) : (
+                  "*".repeat(8)
+                )}
               </p>
             </div>
           </div>

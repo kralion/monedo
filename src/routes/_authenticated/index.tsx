@@ -60,7 +60,7 @@ function DashboardPage() {
   return (
     <div className="flex-1 bg-white dark:bg-zinc-900 max-w-4xl mx-auto">
       <div className="px-4 md:px-6">
-        <div className="flex flex-row justify-between items-center py-4">
+        <div className="flex flex-row justify-between items-center pt-4">
           <div className="flex flex-col gap-1">
             <h1 className="text-xl font-bold dark:text-white">
               Hola {user?.firstName ?? ""} 👋🏻
@@ -75,15 +75,14 @@ function DashboardPage() {
           </div>
           <ProfileDropdown user={user} />
         </div>
-        <div className=" md:pb-8 pb-4">
-          <Card />
-        </div>
-
-        <div className="mt-2">
+                 <Card />
+        
+        <div >
           <GlassTabs
             aria-label="Tipo de transacción"
             value={tab}
-            onValueChange={(value) => setTab(value as HistoryTab)}
+            className='mb-2'
+                      onValueChange={(value) => setTab(value as HistoryTab)}
             options={[
               { value: "expense", label: "Gastos" },
               { value: "income", label: "Ingresos" },

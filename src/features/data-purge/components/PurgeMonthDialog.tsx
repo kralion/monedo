@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useNeonUser } from "@/hooks/useNeonUser";
 import { GlassButton } from "@/components/liquid-glass";
 import { Label } from "@/components/ui/label";
+import { Money } from "@/components/money";
 import { Switch } from "@/components/ui/switch";
 import {
   GlassDialog,
@@ -83,7 +84,7 @@ export function PurgeMonthDialog({ open, onOpenChange }: PurgeMonthDialogProps) 
                     {monthPreview.beforeLabel}
                   </span>
                   <span className="font-semibold">
-                    Total: S/ {monthPreview.totalAmount.toFixed(2)}
+                    Total: <Money value={monthPreview.totalAmount} />
                   </span>
                 </div>
               )}

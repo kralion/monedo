@@ -3,11 +3,20 @@ import { useNeonUser } from "@/hooks/useNeonUser";
 import { useEffect, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "@/components/liquid-glass/glass-toast";
-import { GlassButton } from "@/components/liquid-glass";
+import { GlassButton, GlassLens } from "@/components/liquid-glass";
+import { Money } from "@/components/money";
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+  GlassDialogTrigger,
+} from "@/components/liquid-glass/glass-dialog";
 import { GlassSelect } from "@/components/liquid-glass/glass-select";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { DatePicker } from "@/components/ui/date-picker";
 import { ICategory, IExpense } from "@/interfaces";
 import { useIncomeStore } from "@/stores/income";
@@ -23,8 +32,13 @@ export const Route = createFileRoute("/_authenticated/add-transaction")({
   }),
 });
 
+const transactionTypes = [
+  { value: "gasto", label: "Gasto" },
+  { value: "ingreso", label: "Ingreso" },
+] as const;
+
 function AddTransactionPage() {
-  const { addExpense, loading, expense, updateExpense, getExpenseById } =
+  const { addExpense, loading, expense, updateExpense, getExpenseById, deleteExpense } =
     useExpenseStore();
   const {
     addIncome,
@@ -33,6 +47,9 @@ function AddTransactionPage() {
   const { id } = Route.useSearch();
   const { categories, getCategories } = useCategoryStore();
   const [category, setCategory] = useState<ICategory | undefined>();
+  const [transactionType, setTransactionType] = useState<"gasto" | "ingreso">(
+    "gasto",
+  );
   const { user } = useNeonUser();
   const navigate = useNavigate();
 
@@ -102,8 +119,12 @@ function AddTransactionPage() {
     navigate({ to: "/" });
   }
 
-  async function onIncomeSubmit() {
-    if (!incomeDescription.trim() || !incomeAmount) return;
+  async function handleDeleteExpense() {
+    await deleteExpense(Number(id));
+    navigate({ to: "/" });
+  }
+
+  async function onIncomeSubmit() {    if (!incomeDescription.trim() || !incomeAmount) return;
 
     await addIncome({
       description: incomeDescription.trim(),
@@ -134,23 +155,49 @@ function AddTransactionPage() {
           style={{ position: "fixed", top: 0, left: 0, zIndex: 50, pointerEvents: "none" }}
         />
       )}
-      <Tabs defaultValue="gasto" className="w-full">
-        <TabsList className="w-full">
-          <TabsTrigger value="gasto" className="flex-1">
-            Gasto
-          </TabsTrigger>
-          <TabsTrigger value="ingreso" className="flex-1">
-            Ingreso
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="gasto" className="flex flex-col gap-4 mt-6">
+      <div className="flex justify-center">
+        <div
+          role="radiogroup"
+          aria-label="Tipo de transacción"
+          className="relative isolate inline-flex gap-1 rounded-2xl bg-neutral-900 p-1.5"
+        >
+          <GlassLens value={transactionType} />
+          {transactionTypes.map((option) => {
+            const selected = transactionType === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                onClick={() => setTransactionType(option.value)}
+                className={`relative h-11 cursor-pointer rounded-xl px-7 text-[15px] font-semibold ${
+                  selected
+                    ? "text-neutral-900 [[data-glass-traveling]_&]:text-white/60"
+                    : "text-white/60"
+                }`}
+              >
+                {selected && (
+                  <span
+                    data-glass-highlight
+                    className="absolute inset-0 rounded-xl bg-white [[data-glass-moving]_&]:opacity-0"
+                  />
+                )}
+                <span className="relative z-20">{option.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      {transactionType === "gasto" ? (
+        <div className="flex flex-col gap-4 mt-6">
           <Controller
             control={control}
             name="amount"
             rules={{ required: true, min: 0.01 }}
             render={({ field: { onChange, value } }) => (
               <input
-                type="number"
+                type="text"
                 autoFocus
                 step="0.01"
                 inputMode="decimal"
@@ -228,10 +275,31 @@ function AddTransactionPage() {
           >
             Cancelar
           </GlassButton>
-        </TabsContent>
-        <TabsContent value="ingreso" className="flex flex-col gap-6 mt-6">
+          {id && (
+            <GlassDialog alert>
+              <GlassDialogTrigger material="tinted" size="lg" className="rounded-full bg-destructive text-white w-full">
+                Eliminar
+              </GlassDialogTrigger>
+              <GlassDialogContent>
+                <GlassDialogTitle>¿Estás seguro?</GlassDialogTitle>
+                <GlassDialogDescription>
+                  Esta acción eliminará el gasto seleccionado y no se puede
+                  deshacer
+                </GlassDialogDescription>
+                <GlassDialogFooter>
+                  <GlassDialogClose variant="destructive">Cancelar</GlassDialogClose>
+                  <GlassDialogClose variant="destructive" onClick={handleDeleteExpense}>
+                    Eliminar
+                  </GlassDialogClose>
+                </GlassDialogFooter>
+              </GlassDialogContent>
+            </GlassDialog>
+          )}
+        </div>
+      ) : (
+        <div className="flex flex-col gap-6 mt-6">
           <input
-            type="number"
+            type="text"
             autoFocus
             step="0.01"
             inputMode="decimal"
@@ -264,7 +332,11 @@ function AddTransactionPage() {
                 .filter((d) => d.status !== "paid")
                 .map((debt) => ({
                   value: String(debt.id),
-                  label: `${debt.name} — S/. ${debt.amount.toFixed(2)}`,
+                  label: (
+                    <>
+                      {debt.name} — <Money value={debt.amount} />
+                    </>
+                  ),
                 })),
             ]}
             className="!w-full"
@@ -294,8 +366,8 @@ function AddTransactionPage() {
           >
             Cancelar
           </GlassButton>
-        </TabsContent>
-      </Tabs>
+        </div>
+      )}
     </div>
   );
 }

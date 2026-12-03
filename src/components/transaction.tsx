@@ -4,6 +4,7 @@ import { expensesIdentifiers } from "@/constants/ExpensesIdentifiers";
 import { formatDate } from "@/helpers/dateFormatter";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { IExpense } from "@/interfaces";
+import { Money } from "@/components/money";
 export function Transaction({ expense }: { expense: IExpense }) {
   const isMobile = useIsMobile();
   const assetIndentificador =
@@ -18,12 +19,12 @@ export function Transaction({ expense }: { expense: IExpense }) {
       to="/transaction/$id"
       params={{ id: String(expense.id) }}
       search={{ type: "expense" }}
-      className="flex flex-1 py-2 flex-row gap-2 items-center  rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+      className="flex flex-1 py-2 flex-row gap-2  items-center  rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
     >
       <img
         src={assetIndentificador}
         alt=""
-        className="size-10 bg-zinc-200 dark:bg-zinc-800 rounded-full p-1.5 object-contain"
+        className="size-8 bg-zinc-200 dark:bg-zinc-800 rounded-full p-1 object-contain"
       />
       <div className="flex flex-row justify-between items-center flex-1">
         <div className="flex flex-col">
@@ -38,7 +39,7 @@ export function Transaction({ expense }: { expense: IExpense }) {
         </div>
         <div className="flex flex-row items-center gap-4">
           <p className="md:text-xl font-semibold text-red-500 dark:text-red-400">
-            S/. {Number(expense.amount).toFixed(2)}
+            <Money value={expense.amount} />
           </p>
           <ChevronRight className="w-5 h-5 text-gray-500" />
         </div>

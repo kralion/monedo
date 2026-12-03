@@ -6,6 +6,7 @@ import {
   Tooltip,
 } from "recharts";
 import { TransactionType } from "@/interfaces";
+import { Money } from "@/components/money";
 import { memo, useMemo } from "react";
 
 type CategoryAggregate = {
@@ -93,7 +94,9 @@ function PieChartComponent({
                 const value = Number(payload[0].value);
                 return (
                   <div className="bg-white dark:bg-zinc-800 border rounded-lg px-3 py-2 shadow-lg">
-                    <p>S/. {value.toFixed(2)}</p>
+                    <p>
+                      <Money value={value} />
+                    </p>
                   </div>
                 );
               }}

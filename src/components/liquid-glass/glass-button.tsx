@@ -1,7 +1,7 @@
 import { Button } from '@ui-sdk/react/button'
 import { Children, cloneElement, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 
-import { GlassLayer, type GlassMaterial } from './glass-layer'
+import { GlassLayer, GlassSwap, type GlassMaterial } from './glass-layer'
 
 export type GlassButtonSize = 'sm' | 'md' | 'lg' | 'xl'
 
@@ -59,9 +59,10 @@ export function GlassButton({
   const content = (label: ReactNode) => (
     <>
       <GlassLayer material={material} tint={tint} pull={pull} />
-      {icon && iconPosition === 'start' && icon}
-      {label}
-      {icon && iconPosition === 'end' && icon}
+      {/* A label or an icon that changes comes in out of a blur, as in every glass button (GlassSwap). */}
+      {icon && iconPosition === 'start' && <GlassSwap>{icon}</GlassSwap>}
+      <GlassSwap>{label}</GlassSwap>
+      {icon && iconPosition === 'end' && <GlassSwap>{icon}</GlassSwap>}
     </>
   )
   if (asChild) {

@@ -188,4 +188,5 @@ export interface DebtStore {
   addDebt: (debt: IDebt) => Promise<void>;
   updateDebt: (debt: IDebt) => Promise<void>;
   deleteDebt: (id: number) => Promise<void>;
+  deleteDebts: (ids: number[]) => Promise<void>;
 }

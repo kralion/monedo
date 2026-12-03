@@ -106,17 +106,20 @@ function CategoriesPage() {
 
   return (
     <div className="max-w-xl mx-auto p-4 pb-28">
-      <Link
-        to="/"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4"
+      <GlassButton
+        asChild
+        size="lg"
+        aria-label="Volver"
+        className="w-12 !px-0 mb-4"
       >
-        <ArrowLeft className="w-4 h-4" />
-        Volver
-      </Link>
+        <Link to="/">
+          <ArrowLeft />
+        </Link>
+      </GlassButton>
       <div className="flex flex-row items-center justify-between mb-8">
         <h1 className="text-3xl md:text-5xl font-bold">Categorías</h1>
         <GlassDialog open={open} onOpenChange={setOpen}>
-          <GlassDialogTrigger size="sm" className="size-8 !px-0" aria-label="Agregar categoría">
+          <GlassDialogTrigger size="lg" className="w-12 !px-0" aria-label="Agregar categoría">
             <Plus />
           </GlassDialogTrigger>
           <GlassDialogContent>
@@ -163,10 +166,10 @@ function CategoriesPage() {
             />
             <span className="flex-1">{cat.label}</span>
             <GlassButton
-              size="sm"
+              size="lg"
               material="tinted"
               onClick={() => handleEditOpen(cat)}
-              className="size-8 !px-0 bg-primary text-primary-foreground"
+              className="w-12 !px-0 bg-primary text-primary-foreground"
               aria-label={`Editar ${cat.label}`}
             >
               <Pencil className="h-4 w-4" />

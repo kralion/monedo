@@ -88,10 +88,16 @@ function ProfilePage() {
 
   return (
     <div className="max-w-xl mx-auto p-4 pb-28">
-      <Link to="/" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground mb-4">
-        <ArrowLeft className="w-4 h-4" />
-        Volver
-      </Link>
+      <GlassButton
+        asChild
+        size="lg"
+        aria-label="Volver"
+        className="w-12 !px-0 mb-4"
+      >
+        <Link to="/">
+          <ArrowLeft />
+        </Link>
+      </GlassButton>
       <h1 className="mb-6 text-2xl font-bold">Perfil</h1>
 
       <div className="flex flex-col items-center gap-6 mb-8">

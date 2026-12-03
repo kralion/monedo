@@ -10,7 +10,8 @@ import { clamp, getGlassEngine, surfaceColorOf } from './engine'
  * narrow it is (its half-width is half the reach over the root of it).
  * How hard the page moves: `pull` is the share of its distance from the point a place is read
  * further out by, at the point itself, and `falloff` the share of the span over which that fades
- * to 1/e; `haze` is the blur of the ring around the point, `crest` and `trough` how far the
+ * to 1/e; `haze` is the blur of the ring around the point (a toast asks for a wider one of its
+ * own, `haze` in the options), `crest` and `trough` how far the
  * ripple pushes the page on and pulls it back, `wake` the blur behind the crest and `split` how
  * far apart the colours are read at it (all CSS px on a span of 600 or more, less on a shorter one).
  * Read as each gather begins (the times on every frame), so /toast-lab can tune them.
@@ -63,7 +64,7 @@ uniform vec2  uO;       // the point, CSS px from the field's top left
 uniform float uSpan;    // the length the lean is measured by, CSS px
 uniform float uReach;   // where the field ends, CSS px from the point
 uniform float uScale;   // 0..1, how hard the page moves, by the span
-uniform float uGather;  // 0..1, pull towards the point
+uniform float uGather;  // 0..1, pull towards the point (a lean its caller drives: up to 2)
 uniform float uHaze;    // 0..1, how much the gather softens
 uniform float uFront;   // the crest, CSS px from the point
 uniform float uWidth;   // crest half-width, CSS px
@@ -211,8 +212,12 @@ export type GatherOptions = {
   span?: number
   /** Elements left out of the picture of the page, with everything inside them (what is arriving, and what it arrives in). `data-glass-skip` already is. */
   skip?: (element: Element) => boolean
-  /** An element left as it is, live, with the page leaning in around it: what was pressed, when it draws itself (glass is in no picture of the page). */
+  /** An element left as it is, live, with the page leaning in around it: what was pressed, when it draws itself (glass is in no picture of the page). It is followed where it goes and as it changes size. */
   keep?: Element
+  /** A line of the viewport the field does not reach above (CSS px from its top): what runs by itself up there (a marquee) is left out of the picture, and is not covered by it. */
+  above?: number
+  /** The blur of the ring around the point, in CSS px (default `GATHER.haze`): a toast asks for a wider one. */
+  haze?: number
 }
 
 /** Where the page is, one frame of it: how far in, how soft the ring around the point is, where the crest is (CSS px from the point) and how strong. */
@@ -240,7 +245,7 @@ function play(
   const reach = span * GATHER.reach
   // The field: as far as the page is moved, and no further than the viewport.
   const left = Math.max(0, Math.floor(point.x - reach))
-  const top = Math.max(0, Math.floor(point.y - reach))
+  const top = Math.max(0, Math.ceil(options.above ?? 0), Math.floor(point.y - reach))
   const right = Math.min(innerWidth, Math.ceil(point.x + reach))
   const bottom = Math.min(innerHeight, Math.ceil(point.y + reach))
   const w = right - left
@@ -254,11 +259,14 @@ function play(
 
   // A picture of the page, the field alone, as it is now.
   const skip = (el: Element) => el.hasAttribute('data-glass-skip') || !!options.skip?.(el)
+  /** An icon or an image was not ready when the picture was taken, and has loaded since. */
+  let stale = false
   const take = () => {
+    stale = false
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     ctx.fillStyle = surfaceColorOf(document.body)
     ctx.fillRect(0, 0, w, h)
-    drawDom(ctx, document.body, { origin: { left, top }, region: { left, top, right, bottom }, skip })
+    drawDom(ctx, document.body, { origin: { left, top }, region: { left, top, right, bottom }, skip, onStale: () => void (stale = true) })
     gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, gl.RGBA, gl.UNSIGNED_BYTE, picture)
     gl.generateMipmap(gl.TEXTURE_2D)
   }
@@ -309,12 +317,23 @@ function play(
   gl.uniform1f(at.uScale, scale)
   gl.uniform1f(at.uWidth, width)
   gl.uniform2f(at.uLean, GATHER.pull, GATHER.falloff)
-  gl.uniform4f(at.uWave, GATHER.haze, GATHER.crest, GATHER.trough, GATHER.wake)
+  gl.uniform4f(at.uWave, options.haze ?? GATHER.haze, GATHER.crest, GATHER.trough, GATHER.wake)
   gl.uniform1f(at.uSplit, GATHER.split)
-  const kept = options.keep?.getBoundingClientRect()
-  const half = kept ? Math.min(kept.width, kept.height) / 2 : 0
-  gl.uniform4f(at.uKeep, kept ? kept.left + kept.width / 2 - left : 0, kept ? kept.top + kept.height / 2 - top : 0, kept ? kept.width / 2 : 0, kept ? kept.height / 2 : 0)
-  gl.uniform1f(at.uKeepR, options.keep ? Math.min(half, parseFloat(getComputedStyle(options.keep).borderTopLeftRadius) || 0) : 0)
+  // What is left as it is, is followed for as long as the picture is taken: a button that was
+  // pressed changes its size as its label does (GlassActionButton), and the page must not cover it.
+  const keepRadius = options.keep ? parseFloat(getComputedStyle(options.keep).borderTopLeftRadius) || 0 : 0
+  let keptAt = ''
+  const keepWhere = () => {
+    const kept = options.keep?.getBoundingClientRect()
+    const where = kept ? `${kept.left},${kept.top},${kept.width},${kept.height}` : ''
+    if (!kept || where === keptAt) return
+    keptAt = where
+    gl.uniform4f(at.uKeep, kept.left + kept.width / 2 - left, kept.top + kept.height / 2 - top, kept.width / 2, kept.height / 2)
+    gl.uniform1f(at.uKeepR, Math.min(kept.width / 2, kept.height / 2, keepRadius))
+  }
+  gl.uniform4f(at.uKeep, 0, 0, 0, 0)
+  gl.uniform1f(at.uKeepR, 0)
+  keepWhere()
 
   // On the clock, not on the engine's count of frames (which never takes a frame for longer than
   // a thirtieth of a second): what arrives is timed by CSS, and the two keep step on a slow frame.
@@ -340,11 +359,16 @@ function play(
   const step = () => {
     if (ended) return false
     const now = performance.now()
-    // Something in the field moves by itself: the picture is taken again, RETAKE ms apart.
-    if (now - takenAt >= RETAKE && !fixed?.()) {
-      takenAt = now
-      if (moving()) take()
+    if (!fixed?.()) {
+      // What was missing from the picture has loaded (an icon drawn for the first time): it is taken again.
+      if (stale) take()
+      // Something in the field moves by itself: the picture is taken again, RETAKE ms apart.
+      else if (now - takenAt >= RETAKE) {
+        takenAt = now
+        if (moving()) take()
+      }
     }
+    if (options.keep?.isConnected && !fixed?.()) keepWhere()
     const page = frame(now - began, from, reach)
     if (!page) {
       end()
@@ -402,9 +426,20 @@ export function gatherPage(point: { x: number; y: number }, options: GatherOptio
   return run && run.end
 }
 
+/** The furthest a lean goes: twice the gather's own. Past 1 the page is drawn in harder than a gather draws it (a blow, before it is let go). */
+const DEEPEST = 2
+
 export type PageLean = {
-  /** How far in the page is, 0 to 1, and how soft the ring around the point is (as far, when left out). */
+  /**
+   * How far in the page is, and how soft the ring around the point is (0 to 1; as far as the page
+   * is in, when left out). 1 is as far as a gather takes the page; up to 2 is further in still.
+   */
   lean: (gather: number, haze?: number) => void
+  /**
+   * The crest of the ripple, on its caller's clock: how far out of the point it is, as a share of
+   * the field (0 to 1), and how strong (0: none; 1: a gather's own).
+   */
+  ripple: (along: number, strength: number) => void
   /** The picture is not taken again from here on: the page under it is about to change. */
   still: () => void
   /** The field is taken away at once. */
@@ -416,23 +451,30 @@ export type PageLean = {
 /**
  * The lean alone, for as long as its caller says and as far: for a page that waits on something
  * it was asked for, where the caller keeps the time (on the engine's frame, as this draws there).
- * No ripple follows it. It starts flat, and ends on a scroll or a new size as a gather does.
+ * No ripple follows it unless its caller runs one (`ripple`). It starts flat, and ends on a scroll
+ * or a new size as a gather does.
  */
 export function leanPage(point: { x: number; y: number }, options: GatherOptions = {}): PageLean | null {
   let gather = 0
   let haze = 0
+  let front = 0
+  let ring = 0
   let fixed = false
   const run = play(
     point,
     options,
-    () => ({ gather, haze, front: 0, ring: 0 }),
+    (_t, _from, reach) => ({ gather, haze, front: front * reach, ring }),
     () => fixed,
   )
   return (
     run && {
       lean: (to, soft = to) => {
-        gather = clamp(to)
+        gather = clamp(to, 0, DEEPEST)
         haze = clamp(soft)
+      },
+      ripple: (along, strength) => {
+        front = clamp(along)
+        ring = clamp(strength, 0, DEEPEST)
       },
       still: () => void (fixed = true),
       end: run.end,

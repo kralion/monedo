@@ -9,24 +9,23 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SignUpRouteImport } from './routes/sign-up'
-import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
+import { Route as SignInRouteImport } from './routes/sign-in'
+import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
-import { Route as AuthenticatedStatisticsRouteImport } from './routes/_authenticated/statistics'
-import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
-import { Route as AuthenticatedPersonalInfoRouteImport } from './routes/_authenticated/personal-info'
-import { Route as AuthenticatedDebtsRouteImport } from './routes/_authenticated/debts'
-import { Route as AuthenticatedCategoriesRouteImport } from './routes/_authenticated/categories'
-import { Route as AuthenticatedAddTransactionRouteImport } from './routes/_authenticated/add-transaction'
 import { Route as AuthenticatedAddDebtRouteImport } from './routes/_authenticated/add-debt'
-import { Route as AuthenticatedTransactionIdRouteImport } from './routes/_authenticated/transaction.$id'
-import { Route as AuthenticatedEditIdRouteImport } from './routes/_authenticated/edit.$id'
+import { Route as AuthenticatedAddTransactionRouteImport } from './routes/_authenticated/add-transaction'
+import { Route as AuthenticatedCategoriesRouteImport } from './routes/_authenticated/categories'
+import { Route as AuthenticatedDebtsRouteImport } from './routes/_authenticated/debts'
+import { Route as AuthenticatedPersonalInfoRouteImport } from './routes/_authenticated/personal-info'
+import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
+import { Route as AuthenticatedStatisticsRouteImport } from './routes/_authenticated/statistics'
 import { Route as AuthenticatedDebtIdRouteImport } from './routes/_authenticated/debt.$id'
+import { Route as AuthenticatedEditIdRouteImport } from './routes/_authenticated/edit.$id'
+import { Route as AuthenticatedTransactionIdRouteImport } from './routes/_authenticated/transaction.$id'
 
-const SignUpRoute = SignUpRouteImport.update({
-  id: '/sign-up',
-  path: '/sign-up',
+const AuthenticatedRoute = AuthenticatedRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignInRoute = SignInRouteImport.update({
@@ -34,8 +33,9 @@ const SignInRoute = SignInRouteImport.update({
   path: '/sign-in',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRoute = AuthenticatedRouteImport.update({
-  id: '/_authenticated',
+const SignUpRoute = SignUpRouteImport.update({
+  id: '/sign-up',
+  path: '/sign-up',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
@@ -43,30 +43,9 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
-const AuthenticatedStatisticsRoute = AuthenticatedStatisticsRouteImport.update({
-  id: '/statistics',
-  path: '/statistics',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
-  id: '/profile',
-  path: '/profile',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedPersonalInfoRoute =
-  AuthenticatedPersonalInfoRouteImport.update({
-    id: '/personal-info',
-    path: '/personal-info',
-    getParentRoute: () => AuthenticatedRoute,
-  } as any)
-const AuthenticatedDebtsRoute = AuthenticatedDebtsRouteImport.update({
-  id: '/debts',
-  path: '/debts',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedCategoriesRoute = AuthenticatedCategoriesRouteImport.update({
-  id: '/categories',
-  path: '/categories',
+const AuthenticatedAddDebtRoute = AuthenticatedAddDebtRouteImport.update({
+  id: '/add-debt',
+  path: '/add-debt',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedAddTransactionRoute =
@@ -75,9 +54,40 @@ const AuthenticatedAddTransactionRoute =
     path: '/add-transaction',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
-const AuthenticatedAddDebtRoute = AuthenticatedAddDebtRouteImport.update({
-  id: '/add-debt',
-  path: '/add-debt',
+const AuthenticatedCategoriesRoute = AuthenticatedCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedDebtsRoute = AuthenticatedDebtsRouteImport.update({
+  id: '/debts',
+  path: '/debts',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedPersonalInfoRoute =
+  AuthenticatedPersonalInfoRouteImport.update({
+    id: '/personal-info',
+    path: '/personal-info',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
+const AuthenticatedProfileRoute = AuthenticatedProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedStatisticsRoute = AuthenticatedStatisticsRouteImport.update({
+  id: '/statistics',
+  path: '/statistics',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedDebtIdRoute = AuthenticatedDebtIdRouteImport.update({
+  id: '/debt/$id',
+  path: '/debt/$id',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
+const AuthenticatedEditIdRoute = AuthenticatedEditIdRouteImport.update({
+  id: '/edit/$id',
+  path: '/edit/$id',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
 const AuthenticatedTransactionIdRoute =
@@ -86,16 +96,6 @@ const AuthenticatedTransactionIdRoute =
     path: '/transaction/$id',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
-const AuthenticatedEditIdRoute = AuthenticatedEditIdRouteImport.update({
-  id: '/edit/$id',
-  path: '/edit/$id',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
-const AuthenticatedDebtIdRoute = AuthenticatedDebtIdRouteImport.update({
-  id: '/debt/$id',
-  path: '/debt/$id',
-  getParentRoute: () => AuthenticatedRoute,
-} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -201,11 +201,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/sign-up': {
-      id: '/sign-up'
-      path: '/sign-up'
-      fullPath: '/sign-up'
-      preLoaderRoute: typeof SignUpRouteImport
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in': {
@@ -215,11 +215,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SignInRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated': {
-      id: '/_authenticated'
-      path: ''
-      fullPath: '/'
-      preLoaderRoute: typeof AuthenticatedRouteImport
+    '/sign-up': {
+      id: '/sign-up'
+      path: '/sign-up'
+      fullPath: '/sign-up'
+      preLoaderRoute: typeof SignUpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/': {
@@ -229,39 +229,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/statistics': {
-      id: '/_authenticated/statistics'
-      path: '/statistics'
-      fullPath: '/statistics'
-      preLoaderRoute: typeof AuthenticatedStatisticsRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/profile': {
-      id: '/_authenticated/profile'
-      path: '/profile'
-      fullPath: '/profile'
-      preLoaderRoute: typeof AuthenticatedProfileRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/personal-info': {
-      id: '/_authenticated/personal-info'
-      path: '/personal-info'
-      fullPath: '/personal-info'
-      preLoaderRoute: typeof AuthenticatedPersonalInfoRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/debts': {
-      id: '/_authenticated/debts'
-      path: '/debts'
-      fullPath: '/debts'
-      preLoaderRoute: typeof AuthenticatedDebtsRouteImport
-      parentRoute: typeof AuthenticatedRoute
-    }
-    '/_authenticated/categories': {
-      id: '/_authenticated/categories'
-      path: '/categories'
-      fullPath: '/categories'
-      preLoaderRoute: typeof AuthenticatedCategoriesRouteImport
+    '/_authenticated/add-debt': {
+      id: '/_authenticated/add-debt'
+      path: '/add-debt'
+      fullPath: '/add-debt'
+      preLoaderRoute: typeof AuthenticatedAddDebtRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/add-transaction': {
@@ -271,18 +243,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAddTransactionRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/add-debt': {
-      id: '/_authenticated/add-debt'
-      path: '/add-debt'
-      fullPath: '/add-debt'
-      preLoaderRoute: typeof AuthenticatedAddDebtRouteImport
+    '/_authenticated/categories': {
+      id: '/_authenticated/categories'
+      path: '/categories'
+      fullPath: '/categories'
+      preLoaderRoute: typeof AuthenticatedCategoriesRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/transaction/$id': {
-      id: '/_authenticated/transaction/$id'
-      path: '/transaction/$id'
-      fullPath: '/transaction/$id'
-      preLoaderRoute: typeof AuthenticatedTransactionIdRouteImport
+    '/_authenticated/debts': {
+      id: '/_authenticated/debts'
+      path: '/debts'
+      fullPath: '/debts'
+      preLoaderRoute: typeof AuthenticatedDebtsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/personal-info': {
+      id: '/_authenticated/personal-info'
+      path: '/personal-info'
+      fullPath: '/personal-info'
+      preLoaderRoute: typeof AuthenticatedPersonalInfoRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/profile': {
+      id: '/_authenticated/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof AuthenticatedProfileRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/statistics': {
+      id: '/_authenticated/statistics'
+      path: '/statistics'
+      fullPath: '/statistics'
+      preLoaderRoute: typeof AuthenticatedStatisticsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/debt/$id': {
+      id: '/_authenticated/debt/$id'
+      path: '/debt/$id'
+      fullPath: '/debt/$id'
+      preLoaderRoute: typeof AuthenticatedDebtIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/edit/$id': {
@@ -292,11 +292,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedEditIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
-    '/_authenticated/debt/$id': {
-      id: '/_authenticated/debt/$id'
-      path: '/debt/$id'
-      fullPath: '/debt/$id'
-      preLoaderRoute: typeof AuthenticatedDebtIdRouteImport
+    '/_authenticated/transaction/$id': {
+      id: '/_authenticated/transaction/$id'
+      path: '/transaction/$id'
+      fullPath: '/transaction/$id'
+      preLoaderRoute: typeof AuthenticatedTransactionIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
   }

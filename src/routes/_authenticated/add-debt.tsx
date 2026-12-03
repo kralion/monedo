@@ -97,7 +97,8 @@ function AddDebtPage() {
             rules={{ required: true, min: 1 }}
             render={({ field: { onChange, value } }) => (
               <Input
-                type="number"
+                type="text"
+                inputMode="decimal"
                 placeholder="S/ 500.00"
                 value={value ?? ""}
                 onChange={(e) => onChange(parseFloat(e.target.value) || 0)}
@@ -112,7 +113,8 @@ function AddDebtPage() {
             name="original_amount"
             render={({ field: { onChange, value } }) => (
               <Input
-                type="number"
+                type="text"
+                inputMode="decimal"
                 placeholder="S/ 1000.00"
                 value={value ?? ""}
                 onChange={(e) => onChange(parseFloat(e.target.value) || undefined)}

@@ -9,6 +9,7 @@ import {
 } from "@/components/liquid-glass/glass-dialog";
 import { Badge } from "@/components/ui/badge";
 import { GlassButton } from "@/components/liquid-glass";
+import { Money } from "@/components/money";
 import { Separator } from "@/components/ui/separator";
 import { useDebtStore } from "@/stores/debt";
 import {
@@ -67,16 +68,16 @@ function DebtDetailsPage() {
         <div className="w-fit">
           <GlassButton
             size="lg"
-            icon={<ArrowLeft />}
-            iconPosition="start"
+            className="w-12 !px-0"
+            aria-label="Volver atrás"
             onClick={() => router.history.back()}
           >
-            Atras
+            <ArrowLeft />
           </GlassButton>
         </div>
         <div className="flex flex-col gap-4 items-center">
           <p className="text-5xl font-bold tracking-tighter">
-            S/ {debt.amount.toFixed(2)}
+            <Money value={debt.amount} />
           </p>
           <p className="text-lg text-muted-foreground">{debt.name}</p>
           <Badge variant={statusLabels[debt.status]?.variant ?? "default"}>
@@ -97,7 +98,9 @@ function DebtDetailsPage() {
             <>
               <div className="flex flex-row justify-between items-center">
                 <span className="text-muted-foreground">Monto original</span>
-                <span>S/ {debt.original_amount.toFixed(2)}</span>
+                <span>
+                  <Money value={debt.original_amount} />
+                </span>
               </div>
               <Separator />
             </>

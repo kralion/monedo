@@ -1,14 +1,6 @@
-import {
-  GlassDialog,
-  GlassDialogClose,
-  GlassDialogContent,
-  GlassDialogDescription,
-  GlassDialogFooter,
-  GlassDialogTitle,
-  GlassDialogTrigger,
-} from "@/components/liquid-glass/glass-dialog";
 import { Badge } from "@/components/ui/badge";
 import { GlassButton } from "@/components/liquid-glass";
+import { Money } from "@/components/money";
 import { Separator } from "@/components/ui/separator";
 import { expensesIdentifiers } from "@/constants/ExpensesIdentifiers";
 import { useIncomeStore } from "@/stores/income";
@@ -17,7 +9,6 @@ import { useDebtStore } from "@/stores/debt";
 import {
   createFileRoute,
   Link,
-  useNavigate,
   useRouter,
 } from "@tanstack/react-router";
 import { useEffect } from "react";
@@ -37,9 +28,8 @@ function TransactionDetailsPage() {
   const { id } = Route.useParams();
   const { type } = Route.useSearch();
   const router = useRouter();
-  const navigate = useNavigate();
-  const { expense, getExpenseById, deleteExpense } = useExpenseStore();
-  const { income, getIncomeById, deleteIncome } = useIncomeStore();
+  const { expense, getExpenseById } = useExpenseStore();
+  const { income, getIncomeById } = useIncomeStore();
   const { debt, getDebtById } = useDebtStore();
 
   useEffect(() => {
@@ -66,15 +56,6 @@ function TransactionDetailsPage() {
     );
   }
 
-  const handleDelete = async () => {
-    if (type === "expense") {
-      await deleteExpense(expense?.id as number);
-    } else {
-      await deleteIncome(income?.id as number);
-    }
-    navigate({ to: "/" });
-  };
-
   const assetIndentificador =
     expensesIdentifiers.find(
       (icon) =>
@@ -96,11 +77,11 @@ function TransactionDetailsPage() {
         <div className="w-fit">
           <GlassButton
             size="lg"
-            icon={<ArrowLeft />}
-            iconPosition="start"
+            className="w-12 !px-0"
+            aria-label="Volver atrás"
             onClick={() => router.history.back()}
           >
-            Atras
+            <ArrowLeft />
           </GlassButton>
         </div>
         {type === "expense" && expense ? (
@@ -112,7 +93,7 @@ function TransactionDetailsPage() {
                 className="size-36 bg-zinc-100 dark:bg-zinc-800 rounded-full p-6 object-contain"
               />
               <p className="text-5xl font-bold tracking-tighter">
-                S/. {Number(expense?.amount).toFixed(2)}
+                <Money value={Number(expense?.amount)} />
               </p>
               <p className="text-lg text-muted-foreground">
                 {expense.description}
@@ -156,24 +137,6 @@ function TransactionDetailsPage() {
                   Editar
                 </Link>
               </GlassButton>
-              <GlassDialog alert>
-                <GlassDialogTrigger material="tinted" size="lg" className="bg-destructive text-white w-full">
-                  Eliminar
-                </GlassDialogTrigger>
-                <GlassDialogContent>
-                  <GlassDialogTitle>¿Estás seguro?</GlassDialogTitle>
-                  <GlassDialogDescription>
-                    Esta acción eliminará el gasto seleccionado y no se puede
-                    deshacer
-                  </GlassDialogDescription>
-                  <GlassDialogFooter>
-                    <GlassDialogClose variant="destructive">Cancelar</GlassDialogClose>
-                    <GlassDialogClose variant="destructive" onClick={handleDelete}>
-                      Eliminar
-                    </GlassDialogClose>
-                  </GlassDialogFooter>
-                </GlassDialogContent>
-              </GlassDialog>
             </div>
           </>
         ) : (
@@ -185,7 +148,7 @@ function TransactionDetailsPage() {
                 className="size-36 bg-zinc-100 dark:bg-zinc-800 rounded-full p-6 object-contain"
               />
               <p className="text-5xl font-bold tracking-tighter">
-                S/ {Number(income?.amount).toFixed(2)}
+                <Money value={Number(income?.amount)} />
               </p>
               <p className="text-lg text-muted-foreground">
                 {income?.description}
@@ -222,24 +185,6 @@ function TransactionDetailsPage() {
                   Editar
                 </Link>
               </GlassButton>
-              <GlassDialog alert>
-                <GlassDialogTrigger material="tinted" size="lg" className="bg-destructive text-white w-full">
-                  Eliminar
-                </GlassDialogTrigger>
-                <GlassDialogContent>
-                  <GlassDialogTitle>¿Estás seguro?</GlassDialogTitle>
-                  <GlassDialogDescription>
-                    Esta acción eliminará el ingreso seleccionado y no se
-                    puede deshacer
-                  </GlassDialogDescription>
-                  <GlassDialogFooter>
-                    <GlassDialogClose variant="destructive">Cancelar</GlassDialogClose>
-                    <GlassDialogClose variant="destructive" onClick={handleDelete}>
-                      Eliminar
-                    </GlassDialogClose>
-                  </GlassDialogFooter>
-                </GlassDialogContent>
-              </GlassDialog>
             </div>
           </>
         )}

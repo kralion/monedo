@@ -2,29 +2,25 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useNeonUser } from "@/hooks/useNeonUser";
 import { useEffect, useMemo, useState } from "react";
 import { useDebtStore } from "@/stores/debt";
-import { Badge } from "@/components/ui/badge";
-import { GlassButton, GlassTabs } from "@/components/liquid-glass";
+import { GlassButton, GlassCard, GlassTabs } from "@/components/liquid-glass";
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogFooter,
+  GlassDialogTitle,
+} from "@/components/liquid-glass/glass-dialog";
+import { Checkbox } from "@/components/liquid-glass/controls/Checkbox";
+import { Money } from "@/components/money";
 import { Input } from "@/components/ui/input";
 import { formatDate } from "@/helpers/dateFormatter";
 import { useIsMobile } from "@/hooks/useIsMobile";
-import { ChevronRight, HandCoins, Plus, Search, X } from "lucide-react";
+import { CheckCheck, ChevronRight, HandCoins, Plus, Search, Trash2, X } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { IDebt } from "@/interfaces";
 
 type DebtFilter = "all" | "active" | "paid";
-
-const statusLabels: Record<
-  string,
-  {
-    label: string;
-    variant: "default" | "secondary" | "destructive" | "outline";
-  }
-> = {
-  active: { label: "Activa", variant: "default" },
-  paid: { label: "Pagada", variant: "secondary" },
-  overdue: { label: "Vencida", variant: "destructive" },
-  partial: { label: "Parcial", variant: "outline" },
-};
 
 export const Route = createFileRoute("/_authenticated/debts")({
   component: DebtsPage,
@@ -81,57 +77,125 @@ function DebtsPending() {
   );
 }
 
-function DebtRow({ debt }: { debt: IDebt }) {
+type DebtRowSelection = {
+  enabled: boolean;
+  selected: boolean;
+  onToggle: (id: number) => void;
+};
+
+const iconTone: Record<IDebt["status"], string> = {
+  active: "bg-primary/10 text-primary dark:bg-primary/20",
+  paid: "bg-destructive/10 text-destructive dark:bg-destructive/20",
+  overdue: "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300",
+  partial: "bg-zinc-200 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300",
+};
+
+function DebtRow({
+  debt,
+  selection,
+}: {
+  debt: IDebt;
+  selection: DebtRowSelection;
+}) {
   const isMobile = useIsMobile();
   const displayName =
     debt.name.length > (isMobile ? 18 : 30)
       ? `${debt.name.slice(0, isMobile ? 18 : 30)}...`
       : debt.name;
 
-  return (
-    <div className="border-b border-zinc-200 dark:border-zinc-700">
-      <Link
-        to="/debt/$id"
-        params={{ id: String(debt.id) }}
-        className="flex flex-1 py-2 flex-row gap-2 items-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+  const selectable = selection.enabled && debt.status === "paid";
+
+  const content = (
+    <>
+      <div
+        className={`size-10 rounded-full flex items-center justify-center shrink-0 ${iconTone[debt.status]}`}
       >
-        <div className="size-10 bg-zinc-200 dark:bg-zinc-800 rounded-full flex items-center justify-center shrink-0">
-          <HandCoins className="size-5 text-zinc-600 dark:text-zinc-300" />
+        <HandCoins className="size-5" />
+      </div>
+      <div className="flex flex-row justify-between items-center flex-1 min-w-0">
+        <div className="flex flex-col min-w-0">
+          <h3 className="md:text-lg dark:text-white truncate">{displayName}</h3>
+          <p className="text-xs text-muted-foreground truncate">
+            {debt.creditor
+              ? `${debt.creditor} • ${formatDate(debt.created_at)}`
+              : formatDate(debt.created_at)}
+          </p>
         </div>
-        <div className="flex flex-row justify-between items-center flex-1 min-w-0">
-          <div className="flex flex-col min-w-0">
-            <h3 className="md:text-lg dark:text-white truncate">{displayName}</h3>
-            <p className="text-xs text-muted-foreground truncate">
-              {debt.creditor
-                ? `${debt.creditor} • ${formatDate(debt.created_at)}`
-                : formatDate(debt.created_at)}
-            </p>
-            <Badge
-              variant={statusLabels[debt.status]?.variant ?? "default"}
-              className="mt-1 w-fit text-[10px] leading-none px-1.5 py-0.5"
-            >
-              {statusLabels[debt.status]?.label ?? debt.status}
-            </Badge>
+        <div className="flex flex-row items-center gap-2 shrink-0 ml-2">
+          <p className="md:text-xl font-semibold">
+            <Money value={debt.amount} />
+          </p>
+          <ChevronRight className="w-5 h-5 text-gray-500" />
+        </div>
+      </div>
+    </>
+  );
+
+  return (
+    <div
+      className={`border-b border-zinc-200 dark:border-zinc-700 ${
+        selection.enabled && !selectable ? "opacity-40" : ""
+      }`}
+    >
+      {selectable ? (
+        <div className="flex flex-row items-center gap-2 py-2">
+          <div className="flex shrink-0 items-center pl-1">
+            <Checkbox
+              checked={selection.selected}
+              onChange={() => selection.onToggle(debt.id)}
+              label=""
+              size="sm"
+            />
           </div>
-          <div className="flex flex-row items-center gap-2 shrink-0 ml-2">
-            <p className="md:text-xl font-semibold">S/ {debt.amount.toFixed(2)}</p>
-            <ChevronRight className="w-5 h-5 text-gray-500" />
+          <div
+            role="button"
+            tabIndex={0}
+            onClick={() => selection.onToggle(debt.id)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                selection.onToggle(debt.id);
+              }
+            }}
+            className="flex flex-1 flex-row gap-2 items-center rounded-lg cursor-pointer hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+          >
+            {content}
           </div>
         </div>
-      </Link>
+      ) : (
+        <Link
+          to="/debt/$id"
+          params={{ id: String(debt.id) }}
+          className="flex flex-1 py-2 flex-row gap-2 items-center rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+        >
+          {content}
+        </Link>
+      )}
     </div>
   );
 }
 
 function DebtsPage() {
   const { user } = useNeonUser();
-  const { debts, loading, getDebts } = useDebtStore();
+  const { debts, loading, getDebts, deleteDebts } = useDebtStore();
   const [filter, setFilter] = useState<DebtFilter>("all");
   const [search, setSearch] = useState("");
+  const [selectionMode, setSelectionMode] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   useEffect(() => {
     if (user?.id) getDebts(user.id);
   }, [user?.id]);
+
+  useEffect(() => {
+    setSelectedIds(new Set());
+  }, [filter, search]);
+
+  const paidDebtsCount = useMemo(
+    () => debts.filter((d) => d.status === "paid").length,
+    [debts],
+  );
 
   const filteredDebts = useMemo(() => {
     let result = debts;
@@ -147,21 +211,61 @@ function DebtsPage() {
     return result;
   }, [debts, filter, search]);
 
+  const toggleSelection = (id: number) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const exitSelection = () => {
+    setSelectionMode(false);
+    setSelectedIds(new Set());
+  };
+
+  const handleBulkDelete = async () => {
+    const ids = [...selectedIds];
+    setConfirmOpen(false);
+    exitSelection();
+    try {
+      await deleteDebts(ids);
+    } catch {
+      // error ya manejado en el store con toast
+    }
+  };
+
   return (
     <div className="bg-white dark:bg-zinc-900 max-w-4xl mx-auto">
       <div className="flex flex-col gap-8">
         <div className="flex flex-row justify-between items-center p-4 pt-7">
-          <div>
+          <div className="min-w-0">
             <h1 className="text-3xl font-bold md:text-5xl">Deudas</h1>
             <span className="text-sm md:text-md">
-              Gestiona el dinero que te deben.
+              {selectionMode
+                ? "Selecciona las deudas pagadas que quieres eliminar."
+                : "Gestiona el dinero que te deben."}
             </span>
           </div>
-          <GlassButton asChild size="sm" className="size-8 !px-0" aria-label="Agregar deuda">
-            <Link to="/add-debt" search={{ id: undefined }}>
-              <Plus />
-            </Link>
-          </GlassButton>
+          <div className="flex shrink-0 items-center gap-2">
+            {selectionMode ? (
+              <GlassButton
+                size="lg"
+                className="w-12 !px-0"
+                aria-label="Cancelar selección"
+                onClick={exitSelection}
+              >
+                <X />
+              </GlassButton>
+            ) : (
+              <GlassButton asChild size="lg" className="w-12 !px-0" aria-label="Agregar deuda">
+                <Link to="/add-debt" search={{ id: undefined }}>
+                  <Plus />
+                </Link>
+              </GlassButton>
+            )}
+          </div>
         </div>
       </div>
       <div className="overflow-y-auto pb-28 px-4">
@@ -185,18 +289,30 @@ function DebtsPage() {
               </button>
             )}
           </div>
-          <GlassTabs
-            aria-label="Filtrar deudas"
-            value={filter}
-            onValueChange={setFilter}
-            options={[
-              { value: "all", label: "Todas" },
-              { value: "active", label: "Activas" },
-              { value: "paid", label: "Pagadas" },
-            ]}
-            size="md"
-            className="w-fit"
-          />
+          <div className="flex items-center justify-between gap-2">
+            <GlassTabs
+              aria-label="Filtrar deudas"
+              value={filter}
+              onValueChange={setFilter}
+              options={[
+                { value: "all", label: "Todas" },
+                { value: "active", label: "Activas" },
+                { value: "paid", label: "Pagadas" },
+              ]}
+              size="md"
+              className="w-fit"
+            />
+            {!selectionMode && paidDebtsCount > 0 && (
+              <GlassButton
+                size="md"
+                className="w-10 shrink-0 !px-0"
+                aria-label="Seleccionar deudas pagadas"
+                onClick={() => setSelectionMode(true)}
+              >
+                <CheckCheck />
+              </GlassButton>
+            )}
+          </div>
         </div>
         <div className="space-y-0 mt-4">
           {loading ? (
@@ -223,10 +339,61 @@ function DebtsPage() {
               </p>
             </div>
           ) : (
-            filteredDebts.map((debt) => <DebtRow key={debt.id} debt={debt} />)
+            filteredDebts.map((debt) => (
+              <DebtRow
+                key={debt.id}
+                debt={debt}
+                selection={{
+                  enabled: selectionMode,
+                  selected: selectedIds.has(debt.id),
+                  onToggle: toggleSelection,
+                }}
+              />
+            ))
           )}
         </div>
       </div>
+
+      {selectionMode && (
+        <div className="fixed inset-x-0 bottom-[calc(72px_+_env(safe-area-inset-bottom)_+_1rem)] z-40 px-4 md:bottom-6">
+          <GlassCard className="mx-auto flex w-fit items-center gap-2 px-3 py-2">
+            <GlassButton
+              size="lg"
+              className="w-12 !px-0"
+              aria-label="Cancelar selección"
+              onClick={exitSelection}
+            >
+              <X />
+            </GlassButton>
+            <GlassButton
+              material="tinted"
+              size="lg"
+              className="w-12 !px-0 bg-destructive text-white"
+              aria-label="Eliminar deudas seleccionadas"
+              disabled={selectedIds.size === 0}
+              onClick={() => setConfirmOpen(true)}
+            >
+              <Trash2 />
+            </GlassButton>
+          </GlassCard>
+        </div>
+      )}
+
+      <GlassDialog alert open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <GlassDialogContent>
+          <GlassDialogTitle>¿Eliminar deudas pagadas?</GlassDialogTitle>
+          <GlassDialogDescription>
+            Se eliminarán las deudas pagadas seleccionadas. Esta acción no se
+            puede deshacer.
+          </GlassDialogDescription>
+          <GlassDialogFooter>
+            <GlassDialogClose variant="quiet">Cancelar</GlassDialogClose>
+            <GlassDialogClose variant="destructive" onClick={handleBulkDelete}>
+              Eliminar
+            </GlassDialogClose>
+          </GlassDialogFooter>
+        </GlassDialogContent>
+      </GlassDialog>
     </div>
   );
 }

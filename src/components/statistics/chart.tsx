@@ -8,6 +8,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { Money } from "@/components/money";
 import { memo, useMemo } from "react";
 
 type ChartProps = {
@@ -47,6 +48,7 @@ function ChartComponent({ incomes }: ChartProps) {
           <XAxis dataKey="name" stroke="#71717a" fontSize={12} />
           <YAxis hide />
           <Tooltip
+            formatter={(value) => <Money value={Number(value)} />}
             contentStyle={{
               backgroundColor: "hsl(var(--card))",
               border: "1px solid hsl(var(--border))",

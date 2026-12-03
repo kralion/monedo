@@ -1,22 +1,25 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { useColorScheme } from "@/lib/useColorScheme";
-import { GlassButton } from "@/components/liquid-glass";
+import { Checkbox } from "@/components/liquid-glass/controls/Checkbox";
 import {
   GlassMenu,
   GlassMenuContent,
   GlassMenuItem,
+  GlassMenuSeparator,
   GlassMenuTrigger,
 } from "@/components/liquid-glass/glass-menu";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import {
   GlassDialog,
+  GlassDialogClose,
   GlassDialogContent,
+  GlassDialogDescription,
   GlassDialogTitle,
   GlassDialogFooter,
 } from "@/components/liquid-glass/glass-dialog";
-import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { User, Bookmark, SunMoon } from "lucide-react";
+import { authClient } from "@/auth";
+import { User, Bookmark, SunMoon, LogOut } from "lucide-react";
 import darkThemeImg from "@/assets/images/dark.png";
 import lightThemeImg from "@/assets/images/light.png";
 
@@ -35,11 +38,12 @@ export function ProfileDropdown({ user }: ProfileDropdownProps) {
   const navigate = useNavigate();
   const { colorScheme, setColorScheme } = useColorScheme();
   const [themeOpen, setThemeOpen] = useState(false);
-  const [selectedTheme, setSelectedTheme] = useState(colorScheme);
+  const [signOutOpen, setSignOutOpen] = useState(false);
+  const [themeReset, setThemeReset] = useState(0);
 
-  function handleSaveTheme() {
-    setColorScheme(selectedTheme);
-    setThemeOpen(false);
+  async function handleSignOut() {
+    await authClient.signOut();
+    navigate({ to: "/sign-in" });
   }
 
   return (
@@ -70,12 +74,19 @@ export function ProfileDropdown({ user }: ProfileDropdownProps) {
           </GlassMenuItem>
           <GlassMenuItem
             onSelect={() => {
-              setSelectedTheme(colorScheme);
               setThemeOpen(true);
             }}
           >
             <SunMoon />
             Tema
+          </GlassMenuItem>
+          <GlassMenuSeparator />
+          <GlassMenuItem
+            destructive
+            onSelect={() => setSignOutOpen(true)}
+          >
+            <LogOut />
+            Cerrar sesión
           </GlassMenuItem>
         </GlassMenuContent>
       </GlassMenu>
@@ -83,29 +94,49 @@ export function ProfileDropdown({ user }: ProfileDropdownProps) {
       <GlassDialog open={themeOpen} onOpenChange={setThemeOpen}>
         <GlassDialogContent>
           <GlassDialogTitle>Tema</GlassDialogTitle>
-          <RadioGroup
-            value={selectedTheme}
-            onValueChange={(v) => setSelectedTheme(v as "light" | "dark")}
-            className="grid grid-cols-2 gap-4"
-          >
+          <div className="grid grid-cols-2 gap-4">
             {(
               [
                 { value: "dark", label: "Tema Oscuro", img: darkThemeImg },
                 { value: "light", label: "Tema Claro", img: lightThemeImg },
               ] as const
             ).map((opt) => (
-              <label
+              <div
                 key={opt.value}
-                className="flex flex-col items-center rounded-lg py-2 cursor-pointer"
+                className="flex flex-col items-center rounded-lg py-2"
               >
-                <img src={opt.img} alt={opt.label} className="w-full " />
-                <RadioGroupItem value={opt.value} />
-                <span className="text-sm font-medium mt-4">{opt.label}</span>
-              </label>
+                <img src={opt.img} alt={opt.label} className="w-full" />
+                <div className="mt-4">
+                  <Checkbox
+                    key={`${opt.value}-${themeReset}`}
+                    checked={colorScheme === opt.value}
+                    onChange={(checked) => {
+                      if (checked) {
+                        setColorScheme(opt.value);
+                        setThemeOpen(false);
+                      }
+                      setThemeReset((n) => n + 1);
+                    }}
+                    label={opt.label}
+                  />
+                </div>
+              </div>
             ))}
-          </RadioGroup>
+          </div>
+        </GlassDialogContent>
+      </GlassDialog>
+
+      <GlassDialog alert open={signOutOpen} onOpenChange={setSignOutOpen}>
+        <GlassDialogContent>
+          <GlassDialogTitle>¿Cerrar sesión?</GlassDialogTitle>
+          <GlassDialogDescription>
+            ¿Estás seguro de que quieres cerrar sesión?
+          </GlassDialogDescription>
           <GlassDialogFooter>
-            <GlassButton onClick={handleSaveTheme} size="lg">Guardar</GlassButton>
+            <GlassDialogClose variant="destructive">Cancelar</GlassDialogClose>
+            <GlassDialogClose variant="destructive" onClick={handleSignOut}>
+              Cerrar sesión
+            </GlassDialogClose>
           </GlassDialogFooter>
         </GlassDialogContent>
       </GlassDialog>
