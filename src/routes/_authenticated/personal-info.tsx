@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useNeonUser } from "@/hooks/useNeonUser";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@keyline-icons/react";
 import { GlassButton } from "@/components/liquid-glass";
 
 export const Route = createFileRoute("/_authenticated/personal-info")({

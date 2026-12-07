@@ -19,7 +19,7 @@ import {
   GlassDialogFooter,
 } from "@/components/liquid-glass/glass-dialog";
 import { authClient } from "@/auth";
-import { User, Bookmark, SunMoon, LogOut } from "lucide-react";
+import { User, Bookmark, SunMoon, LogOut } from "@keyline-icons/react";
 import darkThemeImg from "@/assets/images/dark.png";
 import lightThemeImg from "@/assets/images/light.png";
 

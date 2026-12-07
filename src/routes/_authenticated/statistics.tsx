@@ -11,7 +11,7 @@ import { IExpense, IIncome, TransactionType } from "@/interfaces";
 import { formatDate } from "@/helpers/dateFormatter";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { Link } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@keyline-icons/react";
 import { getStatisticsData } from "@/api/statistics";
 import { Skeleton } from "@/components/ui/skeleton";
 

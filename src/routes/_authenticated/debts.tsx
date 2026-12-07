@@ -16,7 +16,7 @@ import { Money } from "@/components/money";
 import { Input } from "@/components/ui/input";
 import { formatDate } from "@/helpers/dateFormatter";
 import { useIsMobile } from "@/hooks/useIsMobile";
-import { CheckCheck, ChevronRight, HandCoins, Plus, Search, Trash2, X } from "lucide-react";
+import { DoubleCheck, ChevronRight, HandCoins, Plus, Search, Bin, X } from "@keyline-icons/react";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { IDebt } from "@/interfaces";
 
@@ -309,7 +309,7 @@ function DebtsPage() {
                 aria-label="Seleccionar deudas pagadas"
                 onClick={() => setSelectionMode(true)}
               >
-                <CheckCheck />
+                <DoubleCheck />
               </GlassButton>
             )}
           </div>
@@ -373,7 +373,7 @@ function DebtsPage() {
               disabled={selectedIds.size === 0}
               onClick={() => setConfirmOpen(true)}
             >
-              <Trash2 />
+              <Bin />
             </GlassButton>
           </GlassCard>
         </div>

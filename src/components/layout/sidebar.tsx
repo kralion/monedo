@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Home, BarChart3, Plus, Wallet } from "lucide-react";
+import { Home, BarChart, Plus, Wallet } from "@keyline-icons/react";
 import { cn } from "@/lib/utils";
 import { GlassButton } from "@/components/liquid-glass";
 import logo from "@/assets/logo.png";
@@ -10,7 +10,7 @@ const Tabs = [
     name: "statistics",
     title: "Estadísticas",
     href: "/statistics",
-    icon: BarChart3,
+    icon: BarChart,
   },
   {
     name: "debts",

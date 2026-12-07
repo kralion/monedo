@@ -2,7 +2,7 @@ import { useRef } from "react";
 import { Avatar, AvatarImage } from "@/components/ui/avatar";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useProfileStore } from "../stores/profile";
-import { Camera } from "lucide-react";
+import { Camera } from "@keyline-icons/react";
 
 interface ProfileImageUploadProps {
   image: string | null | undefined;

@@ -15,7 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Money } from "@/components/money";
-import { XIcon } from "lucide-react";
+import { X } from "@keyline-icons/react";
 
 export function BalanceAdjustmentDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const { user } = useNeonUser();
@@ -86,7 +86,7 @@ export function BalanceAdjustmentDialog({ open, onOpenChange }: { open: boolean;
             </div>
             {balanceAdjustment !== 0 && (
               <div className="flex items-center gap-2 text-sm text-muted-foreground p-3 bg-muted/50 rounded-lg">
-                <XIcon className="w-4 h-4" />
+                <X className="w-4 h-4" />
                 <span>Reajuste actual: <Money value={balanceAdjustment} /></span>
               </div>
             )}

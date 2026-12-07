@@ -1,7 +1,7 @@
 import * as React from "react";
 import { format } from "date-fns";
 import { es } from "date-fns/locale";
-import { ChevronDownIcon } from "lucide-react";
+import { ChevronDown } from "@keyline-icons/react";
 
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -34,7 +34,7 @@ export function DatePicker({ date, onDateChange, disabled }: DatePickerProps) {
           ) : (
             <span>Selecciona una fecha</span>
           )}
-          <ChevronDownIcon data-icon="inline-end" />
+          <ChevronDown data-icon="inline-end" />
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-auto p-0" align="start">

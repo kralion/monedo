@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight } from "@keyline-icons/react";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { IIncome } from "@/interfaces";
 import { Badge } from "@/components/ui/badge";

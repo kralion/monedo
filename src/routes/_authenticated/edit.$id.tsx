@@ -19,7 +19,7 @@ import {
   GlassDialogTitle,
   GlassDialogTrigger,
 } from "@/components/liquid-glass/glass-dialog";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "@keyline-icons/react";
 
 export const Route = createFileRoute("/_authenticated/edit/$id")({
   component: EditIncomePage,

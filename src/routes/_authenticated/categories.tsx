@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useCategoryStore } from "@/stores/category";
 import { ICategory } from "@/interfaces";
 import { seedDefaultCategories } from "@/api/categories";
-import { Plus, Pencil, ArrowLeft } from "lucide-react";
+import { Plus, Pen, ArrowLeft } from "@keyline-icons/react";
 import { GlassButton } from "@/components/liquid-glass";
 import { Input } from "@/components/ui/input";
 import {
@@ -172,7 +172,7 @@ function CategoriesPage() {
               className="w-12 !px-0 bg-primary text-primary-foreground"
               aria-label={`Editar ${cat.label}`}
             >
-              <Pencil className="h-4 w-4" />
+              <Pen className="h-4 w-4" />
             </GlassButton>
           </div>
         ))}

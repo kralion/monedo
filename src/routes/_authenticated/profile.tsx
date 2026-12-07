@@ -6,7 +6,7 @@ import { toast } from "@/components/liquid-glass/glass-toast";
 import { GlassButton } from "@/components/liquid-glass";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { ArrowLeft, LogOut } from "lucide-react";
+import { ArrowLeft, LogOut } from "@keyline-icons/react";
 import { authClient } from "@/auth";
 import {
   GlassDialog,
