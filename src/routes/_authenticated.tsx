@@ -3,8 +3,6 @@ import { useEffect } from "react";
 import { authClient } from "@/auth";
 import { Sidebar } from "@/components/layout/sidebar";
 import AppBottomTabs from "@/components/layout/app-bottomtabs";
-import { toast } from "@/components/liquid-glass/glass-toast";
-import { environmentLabel } from "@/lib/auth-flow";
 
 export const Route = createFileRoute("/_authenticated")({
   component: AuthenticatedLayout,
@@ -17,7 +15,6 @@ function AuthenticatedLayout() {
 
   useEffect(() => {
     if (!isPending && !isSignedIn) {
-      toast.error("No hay sesión activa", { description: `Entorno: ${environmentLabel()}` });
       navigate({ to: "/sign-in" });
     }
   }, [isPending, isSignedIn, navigate]);

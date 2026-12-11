@@ -5,7 +5,6 @@ import { GlassActionButton, GlassButton } from "@/components/liquid-glass";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/liquid-glass/glass-toast";
-import { describeError, environmentLabel } from "@/lib/auth-flow";
 import authBg from "@/assets/auth-bg.jpg";
 import logo from "@/assets/logo.png";
 
@@ -18,9 +17,7 @@ function SignInPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  // Every step reports on screen (toasts), since the phone has no console.
   async function signIn() {
-    const env = environmentLabel();
     try {
       const { error } = await authClient.signIn.email({
         email,
@@ -28,26 +25,13 @@ function SignInPage() {
       });
 
       if (error) {
-        toast.error(error.message ?? "Credenciales inválidas", {
-          description: `${describeError(error)} · ${env}`,
-        });
+        toast.error(error.message ?? "Credenciales inválidas");
         return;
       }
 
-      // The credentials were accepted: check that the browser can read the session it set.
-      const { data: session, error: sessionError } = await authClient.getSession();
-
-      if (sessionError || !session?.session) {
-        toast.error("Login aceptado, pero la sesión no llegó al navegador", {
-          description: `${sessionError ? describeError(sessionError) : "getSession sin sesión"} · ${env}`,
-        });
-        return;
-      }
-
-      toast.success("Sesión iniciada", { description: `Entorno: ${env}. Redirigiendo…` });
       navigate({ to: "/", replace: true });
-    } catch (err) {
-      toast.error("Error al iniciar sesión", { description: `${describeError(err)} · ${env}` });
+    } catch {
+      toast.error("Error al iniciar sesión");
     }
   }
 
@@ -57,16 +41,10 @@ function SignInPage() {
   }
 
   async function handleGoogleSignIn() {
-    const { error } = await authClient.signIn.social({
+    await authClient.signIn.social({
       provider: "google",
       callbackURL: "/",
     });
-
-    if (error) {
-      toast.error("No se pudo iniciar con Google", {
-        description: `${describeError(error)} · ${environmentLabel()}`,
-      });
-    }
   }
 
   return (
