@@ -2,6 +2,15 @@
   command = "vite build"
   publish = "dist"
 
+# Neon Auth on the app's own origin: the browser calls /api/auth and Netlify forwards it.
+# The session cookie then belongs to this site instead of Neon's, so iOS Safari and
+# installed PWAs keep it. Replace the host with the one in VITE_NEON_AUTH_URL; keep /neondb/auth.
+[[redirects]]
+  from = "/api/auth/*"
+  to = "https://ep-cold-moon-acx1wdsv.neonauth.sa-east-1.aws.neon.tech/neondb/auth/:splat"
+  status = 200
+  force = true
+
 [[redirects]]
   from = "/*"
   to = "/index.html"

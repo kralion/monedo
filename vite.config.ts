@@ -1,13 +1,25 @@
-import { defineConfig } from "vite";
+import { defineConfig, loadEnv } from "vite";
 import { devtools } from "@tanstack/devtools-vite";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 
+// Dev server: /api/auth goes to Neon Auth, mirroring the Netlify redirect in netlify.toml.
+const neonAuthUrl = loadEnv("development", process.cwd(), "VITE_").VITE_NEON_AUTH_URL;
+
 export default defineConfig({
   resolve: {
     tsconfigPaths: true,
+  },
+  server: {
+    proxy: {
+      "/api/auth": {
+        target: neonAuthUrl,
+        changeOrigin: true,
+        rewrite: (path) => path.replace(/^\/api\/auth/, ""),
+      },
+    },
   },
   build: {
     sourcemap: process.env.NODE_ENV !== "production",

@@ -1,10 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { authClient } from "@/auth";
 import { GlassActionButton, GlassButton } from "@/components/liquid-glass";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/components/liquid-glass/glass-toast";
+import { describeError, environmentLabel } from "@/lib/auth-flow";
 import authBg from "@/assets/auth-bg.jpg";
 import logo from "@/assets/logo.png";
 
@@ -13,41 +14,59 @@ export const Route = createFileRoute("/sign-in")({
 });
 
 function SignInPage() {
+  const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
+  // Every step reports on screen (toasts), since the phone has no console.
   async function signIn() {
+    const env = environmentLabel();
     try {
       const { error } = await authClient.signIn.email({
         email,
         password,
       });
 
-      console.log("SignIn result:", { error });
-
       if (error) {
-        toast.error(error.message ?? "Credenciales inválidas");
-        throw error;
+        toast.error(error.message ?? "Credenciales inválidas", {
+          description: `${describeError(error)} · ${env}`,
+        });
+        return;
       }
 
-      // Redirect explícito tras login exitoso
-      window.location.href = "/";
+      // The credentials were accepted: check that the browser can read the session it set.
+      const { data: session, error: sessionError } = await authClient.getSession();
+
+      if (sessionError || !session?.session) {
+        toast.error("Login aceptado, pero la sesión no llegó al navegador", {
+          description: `${sessionError ? describeError(sessionError) : "getSession sin sesión"} · ${env}`,
+        });
+        return;
+      }
+
+      toast.success("Sesión iniciada", { description: `Entorno: ${env}. Redirigiendo…` });
+      navigate({ to: "/", replace: true });
     } catch (err) {
-      console.error("Login exception:", err);
-      toast.error("Error al iniciar sesión");
+      toast.error("Error al iniciar sesión", { description: `${describeError(err)} · ${env}` });
     }
   }
 
+  // The button runs signIn on press; the form only stops the page from reloading.
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    signIn();
   }
 
   async function handleGoogleSignIn() {
-    await authClient.signIn.social({
+    const { error } = await authClient.signIn.social({
       provider: "google",
       callbackURL: "/",
     });
+
+    if (error) {
+      toast.error("No se pudo iniciar con Google", {
+        description: `${describeError(error)} · ${environmentLabel()}`,
+      });
+    }
   }
 
   return (
